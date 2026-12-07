@@ -27,3 +27,28 @@ audit:
   stage: verify
   script:
     - npm audit --audit-level=high
+
+api-base-spec:
+  stage: verify
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+      changes: [packages/api/spec/**/*]
+  script:
+    - git fetch --depth=1 origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - git show "FETCH_HEAD:packages/api/spec/repzin-v1.json" > base-spec.json || echo '{"openapi":"3.1.0","info":{"title":"none","version":"0"},"paths":{}}' > base-spec.json
+  artifacts:
+    paths: [base-spec.json]
+    expire_in: 1 day
+
+api-breaking-changes:
+  stage: verify
+  needs: [api-base-spec]
+  image:
+    name: tufin/oasdiff:v1.41.0
+    entrypoint: ['']
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+      changes: [packages/api/spec/**/*]
+  allow_failure: true
+  script:
+    - oasdiff breaking base-spec.json packages/api/spec/repzin-v1.json --fail-on ERR
