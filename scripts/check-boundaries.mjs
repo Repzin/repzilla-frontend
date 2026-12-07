@@ -79,7 +79,12 @@ for (const abs of files) {
         fail(`a package must not import app code ("${spec}")`);
       }
       const dep = spec.match(/^@repzin\/([^/]+)/)?.[1];
-      if (dep && dep !== pkg && !(DEPS[pkg] ?? []).includes(dep))
+      if (
+        dep &&
+        dep !== pkg &&
+        !(DEPS[pkg] ?? []).includes(dep) &&
+        !(isTest && dep === 'test-utils')
+      )
         fail(`@repzin/${pkg} must not depend on @repzin/${dep}`);
     }
     if ((spec === 'axios' || spec.startsWith('axios/')) && file !== 'packages/api/src/client.ts') {
