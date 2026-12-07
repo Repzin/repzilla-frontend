@@ -1,0 +1,8 @@
+@import 'tailwindcss';
+@import '@repzin/ui/theme.css';
+@import '@repzin/ui/base.css';
+
+/* Tailwind 4 only scans this app's folder by default. Shared components live in packages,
+   so list them, or their classes are missing from the CSS. Paths are relative to THIS file. */
+@source '../../../../packages/ui/src';
+@source '../../../../packages/auth/src';

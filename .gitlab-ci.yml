@@ -1,0 +1,29 @@
+default:
+  image: node:24-bookworm-slim
+  interruptible: true
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+
+variables:
+  npm_config_cache: '$CI_PROJECT_DIR/.npm'
+  npm_config_fund: 'false'
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+stages: [verify]
+
+verify:
+  stage: verify
+  script:
+    - npm ci
+    - npm run verify
+
+audit:
+  stage: verify
+  script:
+    - npm audit --audit-level=high

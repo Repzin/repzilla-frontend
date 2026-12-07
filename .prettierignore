@@ -1,0 +1,12 @@
+node_modules
+**/dist
+coverage
+legacy
+design
+docs
+ui-screenshots
+package-lock.json
+packages/ui/src/styles/theme.css
+packages/api/spec
+packages/api/src/schema.d.ts
+*.png
