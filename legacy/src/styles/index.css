@@ -1,0 +1,352 @@
+@import "tailwindcss";
+
+/*
+ * Repzin design system tokens.
+ * Raw values live on :root and are redefined for dark mode; @theme inline maps
+ * them to Tailwind utilities (bg-canvas, text-ink, rounded-card, shadow-raised...).
+ * Docs: docs/12-design-system.md
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  /* Neutrals: warm olive-tinted greys so white surfaces feel calm, not clinical */
+  --canvas: #f5f6f1;
+  --surface: #ffffff;
+  --surface-2: #f0f2eb;
+  --surface-3: #e6e9df;
+  --ink: #15180f;
+  --ink-2: #3b4232;
+  --muted: #646d58;
+  --faint: #9aa38d;
+  --line: #e3e7da;
+  --line-strong: #cfd5c4;
+
+  /* Brand */
+  --brand: #a8dc4f;
+  --brand-strong: #86bd2b;
+  --brand-soft: #eef8dc;
+  --brand-ink: #1d2a0a;
+  --forest: #24584a;
+
+  /* Primary action = ink (black pill CTA from the inspiration set) */
+  --primary: #15180f;
+  --primary-hover: #2a2f22;
+  --on-primary: #ffffff;
+
+  /* Semantic status */
+  --success: #1f7a4f;
+  --success-soft: #e6f4ec;
+  --warning: #9a6200;
+  --warning-soft: #fdf2dc;
+  --danger: #b4303f;
+  --danger-soft: #fde9eb;
+  --info: #2a62b8;
+  --info-soft: #e7effb;
+  --neutral-soft: #eef0ea;
+
+  /* Pastel tile tints (stat tiles, icon chips) */
+  --tint-rose: #fdeef0;
+  --tint-rose-ink: #c2475a;
+  --tint-amber: #fdf5e2;
+  --tint-amber-ink: #c27b00;
+  --tint-lilac: #f0eefb;
+  --tint-lilac-ink: #6a5bc4;
+  --tint-sky: #e9f3fb;
+  --tint-sky-ink: #2f7cbf;
+  --tint-mint: #e8f6ef;
+  --tint-mint-ink: #23885a;
+
+  /* Signature gradient (hero cards, auth panel) */
+  --hero: linear-gradient(135deg, #1f5446 0%, #3f8476 38%, #8fb6a8 62%, #d4c2ee 100%);
+  --hero-ink: #ffffff;
+
+  /* Materials (translucent chrome) */
+  --material-bar: rgb(255 255 255 / 0.72);
+  --material-thick: rgb(255 255 255 / 0.86);
+  --material-edge: rgb(255 255 255 / 0.7);
+  --material-dock: rgb(21 24 15 / 0.92);
+  --scrim: rgb(13 16 9 / 0.38);
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgb(30 38 18 / 0.05), 0 1px 1px rgb(30 38 18 / 0.03);
+  --shadow-2: 0 4px 16px rgb(30 38 18 / 0.06), 0 1px 3px rgb(30 38 18 / 0.05);
+  --shadow-3: 0 16px 48px rgb(30 38 18 / 0.14), 0 4px 12px rgb(30 38 18 / 0.06);
+  --ring: 0 0 0 3px rgb(168 220 79 / 0.55);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #0f110c;
+  --surface: #191c14;
+  --surface-2: #21251b;
+  --surface-3: #2b3023;
+  --ink: #f2f5ec;
+  --ink-2: #d3d9c8;
+  --muted: #9ea791;
+  --faint: #6f7764;
+  --line: #2b3023;
+  --line-strong: #3a4130;
+
+  --brand: #b9ec62;
+  --brand-strong: #cdf589;
+  --brand-soft: #253312;
+  --brand-ink: #14200a;
+  --forest: #6fbfa5;
+
+  --primary: #f2f5ec;
+  --primary-hover: #ffffff;
+  --on-primary: #15180f;
+
+  --success: #6fd3a0;
+  --success-soft: #16301f;
+  --warning: #f0b955;
+  --warning-soft: #33280f;
+  --danger: #f38b97;
+  --danger-soft: #3a1a1f;
+  --info: #8cb6f5;
+  --info-soft: #172640;
+  --neutral-soft: #23271d;
+
+  --tint-rose: #2f1c20;
+  --tint-rose-ink: #f39aa8;
+  --tint-amber: #2f2510;
+  --tint-amber-ink: #f1c062;
+  --tint-lilac: #231f38;
+  --tint-lilac-ink: #b3a8f3;
+  --tint-sky: #142636;
+  --tint-sky-ink: #8cc4f0;
+  --tint-mint: #13291e;
+  --tint-mint-ink: #7fdcab;
+
+  --hero: linear-gradient(135deg, #123a30 0%, #2a6658 40%, #5c7f82 66%, #6d5e95 100%);
+
+  --material-bar: rgb(25 28 20 / 0.72);
+  --material-thick: rgb(25 28 20 / 0.86);
+  --material-edge: rgb(255 255 255 / 0.08);
+  --material-dock: rgb(242 245 236 / 0.94);
+  --scrim: rgb(0 0 0 / 0.55);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 4px 16px rgb(0 0 0 / 0.35), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-3: 0 16px 48px rgb(0 0 0 / 0.5), 0 4px 12px rgb(0 0 0 / 0.35);
+  --ring: 0 0 0 3px rgb(185 236 98 / 0.45);
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Helvetica Neue", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", Inter, Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-forest: var(--forest);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-tint-rose: var(--tint-rose);
+  --color-tint-rose-ink: var(--tint-rose-ink);
+  --color-tint-amber: var(--tint-amber);
+  --color-tint-amber-ink: var(--tint-amber-ink);
+  --color-tint-lilac: var(--tint-lilac);
+  --color-tint-lilac-ink: var(--tint-lilac-ink);
+  --color-tint-sky: var(--tint-sky);
+  --color-tint-sky-ink: var(--tint-sky-ink);
+  --color-tint-mint: var(--tint-mint);
+  --color-tint-mint-ink: var(--tint-mint-ink);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+
+  /* Type scale: size / leading / tracking move together (tight + negative as text grows) */
+  --text-large-title: 2.125rem;
+  --text-large-title--line-height: 1.12;
+  --text-large-title--letter-spacing: -0.022em;
+  --text-title-1: 1.75rem;
+  --text-title-1--line-height: 1.16;
+  --text-title-1--letter-spacing: -0.02em;
+  --text-title-2: 1.375rem;
+  --text-title-2--line-height: 1.22;
+  --text-title-2--letter-spacing: -0.016em;
+  --text-title-3: 1.25rem;
+  --text-title-3--line-height: 1.25;
+  --text-title-3--letter-spacing: -0.012em;
+  --text-headline: 1.0625rem;
+  --text-headline--line-height: 1.35;
+  --text-headline--letter-spacing: -0.008em;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: -0.003em;
+  --text-callout: 0.9375rem;
+  --text-callout--line-height: 1.45;
+  --text-subhead: 0.875rem;
+  --text-subhead--line-height: 1.43;
+  --text-footnote: 0.8125rem;
+  --text-footnote--line-height: 1.38;
+  --text-footnote--letter-spacing: 0.004em;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.33;
+  --text-caption--letter-spacing: 0.012em;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100dvh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Ease theme changes instead of a hard brightness jump */
+  body,
+  .theme-ease {
+    transition: background-color 240ms ease, color 240ms ease;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--muted);
+  }
+}
+
+@layer components {
+  /* Press feedback on pointer-down, instant (Apple: respond on press, not release) */
+  .pressable {
+    transition: transform 120ms var(--ease-out-soft), background-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  }
+  .pressable:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  /* Translucent chrome: content scrolls under a frosted layer */
+  .material-bar {
+    background: var(--material-bar);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+  }
+  .material-thick {
+    background: var(--material-thick);
+    -webkit-backdrop-filter: blur(32px) saturate(180%);
+    backdrop-filter: blur(32px) saturate(180%);
+  }
+  .material-dock {
+    background: var(--material-dock);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  .hero-surface {
+    background: var(--hero);
+    color: var(--hero-ink);
+  }
+
+  /* Scroll-edge effect instead of a hard divider under sticky chrome */
+  .scroll-edge {
+    position: relative;
+  }
+  .scroll-edge::after {
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 14px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--canvas) 70%, transparent), transparent);
+    opacity: var(--edge-opacity, 0);
+    transition: opacity 200ms ease;
+  }
+
+  .safe-bottom {
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .material-bar,
+  .material-thick {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: #a9b19b;
+    --muted: #4a5240;
+  }
+  .material-bar,
+  .material-thick {
+    background: var(--surface);
+    border-color: var(--line-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable:active:not(:disabled) {
+    transform: none;
+  }
+  body,
+  .theme-ease {
+    transition: none;
+  }
+}
