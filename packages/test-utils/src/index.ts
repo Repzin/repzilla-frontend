@@ -1,3 +1,5 @@
+import type {} from '@testing-library/jest-dom/vitest';
+
 export { server } from './server';
 export {
   buildEmployee,
