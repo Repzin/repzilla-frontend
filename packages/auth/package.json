@@ -10,6 +10,11 @@
   },
   "dependencies": {
     "@repzin/api": "*",
-    "@repzin/lib": "*"
+    "@repzin/lib": "*",
+    "@tanstack/react-query": "^5.108.6",
+    "@workos-inc/authkit-react": "^0.16.3"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
   }
 }

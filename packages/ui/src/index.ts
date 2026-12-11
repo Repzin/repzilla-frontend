@@ -63,3 +63,5 @@ export { PinnedActionBar } from './components/pinned-action-bar';
 export { SupportBar } from './components/support-bar';
 export { Table, THead, TBody, Tr, Th, Td, Pagination } from './components/table';
 export { ThemeToggle } from './components/theme-toggle';
+export { FullScreenSpinner } from './components/full-screen-spinner';
+export { AccountMenu, type AccountMenuProps } from './components/account-menu';

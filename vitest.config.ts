@@ -13,6 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['packages/test-utils/src/setup.ts'],
     include: ['apps/*/src/**/*.test.{ts,tsx}', 'packages/*/src/**/*.test.{ts,tsx}'],
+    env: { VITE_WORKOS_CLIENT_ID: 'client_test' },
     restoreMocks: true,
     unstubEnvs: true,
   },
