@@ -99,7 +99,8 @@ for (const abs of files) {
   }
 
   if (
-    /import\.meta\.env/.test(src) &&
+    // `import.meta.env.DEV` alone is allowed: it is the build-time guard that drops dev-only code.
+    /import\.meta\.env(?!\.DEV\b)/.test(src) &&
     !/^apps\/[^/]+\/src\/env\.ts$/.test(file) &&
     !isTest &&
     !file.endsWith('.d.ts')

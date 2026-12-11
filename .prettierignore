@@ -10,3 +10,4 @@ packages/ui/src/styles/theme.css
 packages/api/spec
 packages/api/src/schema.d.ts
 *.png
+packages/ui/src/theme/tokens.gen.ts

@@ -1,7 +1,7 @@
 // packages/ui/scripts/check-theme.mjs
 import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { renderThemeCss, THEME_CSS_PATH } from './render-theme.mjs';
+import { renderThemeCss, renderTokensTs, THEME_CSS_PATH, TOKENS_TS_PATH } from './render-theme.mjs';
 
 const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
 
@@ -14,6 +14,14 @@ const current = normalizeEol(readFileSync(THEME_CSS_PATH, 'utf8'));
 const expected = normalizeEol(renderThemeCss());
 if (current !== expected) {
   console.error('theme.css is stale: run npm run theme:build');
+  process.exit(1);
+}
+
+if (
+  !existsSync(TOKENS_TS_PATH) ||
+  normalizeEol(readFileSync(TOKENS_TS_PATH, 'utf8')) !== normalizeEol(renderTokensTs())
+) {
+  console.error('tokens.gen.ts is stale: run npm run theme:build');
   process.exit(1);
 }
 
