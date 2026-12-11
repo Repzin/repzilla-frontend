@@ -88,7 +88,7 @@ export function ConsoleShell() {
       </div>
 
       <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm md:hidden">
-        <Dock label="Main" groupId="console-dock">
+        <Dock label="Main, mobile" groupId="console-dock">
           {ITEMS.map((item) => (
             <DockItem
               key={item.to}

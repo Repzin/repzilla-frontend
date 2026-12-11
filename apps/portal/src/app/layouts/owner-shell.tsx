@@ -132,7 +132,7 @@ export function OwnerShell() {
       </div>
 
       <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm md:hidden">
-        <Dock label="Main" groupId="owner-dock">
+        <Dock label="Main, mobile" groupId="owner-dock">
           {items.map((item) => (
             <DockItem
               key={item.to}

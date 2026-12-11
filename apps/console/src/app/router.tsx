@@ -1,4 +1,10 @@
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
+import { BusinessesPage } from '../features/businesses/list-page';
+import { BusinessDetailPage } from '../features/businesses/detail-page';
+import { CreateBusinessPage } from '../features/businesses/create-page';
+import { EditApplicationPage } from '../features/businesses/edit-page';
+import { OperatorsPage } from '../features/operators/operators-page';
+import { AcceptInvitePage } from '../features/operators/accept-invite-page';
 import { RequireAuth } from './guards/require-auth';
 import { RequireOperator } from './guards/require-operator';
 import { RequireVerified } from './guards/require-verified';
@@ -7,15 +13,10 @@ import { CallbackPage } from './pages/callback-page';
 import { LoginPage } from './pages/login-page';
 import { NotFoundPage } from './pages/not-found-page';
 import { NotOperatorPage } from './pages/not-operator-page';
-import { PlaceholderPage } from './pages/placeholder-page';
 import { RouteErrorPage } from './pages/route-error-page';
 import { ConsoleHomePage } from './pages/session-redirect';
 import { SignInPage } from './pages/sign-in-page';
 import { VerifyEmailPage } from './pages/verify-email-page';
-
-const placeholder = (title: string, phase: number) => (
-  <PlaceholderPage title={title} phase={phase} />
-);
 
 export const consoleRoutes: RouteObject[] = [
   {
@@ -32,7 +33,7 @@ export const consoleRoutes: RouteObject[] = [
           {
             element: <RequireVerified />,
             children: [
-              { path: '/accept-invite', element: placeholder('Accept invitation', 5) },
+              { path: '/accept-invite', element: <AcceptInvitePage /> },
               { path: '/not-an-operator', element: <NotOperatorPage /> },
               {
                 element: <RequireOperator />,
@@ -41,9 +42,11 @@ export const consoleRoutes: RouteObject[] = [
                     element: <ConsoleShell />,
                     children: [
                       { index: true, element: <ConsoleHomePage /> },
-                      { path: 'businesses', element: placeholder('Businesses', 5) },
-                      { path: 'businesses/*', element: placeholder('Business', 5) },
-                      { path: 'operators', element: placeholder('Operators', 5) },
+                      { path: 'businesses', element: <BusinessesPage /> },
+                      { path: 'businesses/new', element: <CreateBusinessPage /> },
+                      { path: 'businesses/:tenantId', element: <BusinessDetailPage /> },
+                      { path: 'businesses/:tenantId/edit', element: <EditApplicationPage /> },
+                      { path: 'operators', element: <OperatorsPage /> },
                     ],
                   },
                 ],
