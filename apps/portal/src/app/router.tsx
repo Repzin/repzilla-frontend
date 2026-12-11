@@ -1,5 +1,9 @@
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
 import { devRoutes } from '../dev/dev-routes';
+import { OnboardingGuard } from '../features/onboarding/onboarding-guard';
+import { StatusPage } from '../features/onboarding/status-page';
+import { StepRoute } from '../features/onboarding/step-route';
+import { WelcomePage } from '../features/onboarding/welcome-page';
 import { BusinessPickerPage } from './pages/business-picker-page';
 import { CallbackPage } from './pages/callback-page';
 import { LoginPage } from './pages/login-page';
@@ -45,9 +49,14 @@ export const portalRoutes: RouteObject[] = [
             element: <RequireVerified />,
             children: [
               { path: '/', element: <SessionRedirect /> },
-              { path: '/welcome', element: placeholder('Welcome', 4) },
-              { path: '/onboarding/status', element: placeholder('Application status', 4) },
-              { path: '/onboarding/:step', element: placeholder('Set up your business', 4) },
+              { path: '/welcome', element: <WelcomePage /> },
+              {
+                element: <OnboardingGuard />,
+                children: [
+                  { path: '/onboarding/status', element: <StatusPage /> },
+                  { path: '/onboarding/:step', element: <StepRoute /> },
+                ],
+              },
               { path: '/b', element: <BusinessPickerPage /> },
               {
                 path: '/b/:tenantCode',

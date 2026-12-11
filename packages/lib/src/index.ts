@@ -34,3 +34,4 @@ export { logger, redact, setErrorReporter, setLoggerDevMode, type LogContext } f
 export { registerStoreReset, resetAllStores } from './store/registry';
 export { createStore, type SetState } from './store/create-store';
 export { createPersistedStore, bindUserScopedStores } from './store/create-persisted-store';
+export { applyServerErrors } from './forms';

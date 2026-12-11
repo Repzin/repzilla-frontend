@@ -12,6 +12,7 @@ export const qk = {
   me: () => ['me'] as const,
   platformMe: () => ['platform', 'me'] as const,
   onboardingStatus: () => ['onboarding', 'status'] as const,
+  codeAvailabilityAll: () => ['onboarding', 'code'] as const,
   codeAvailability: (code: string) => ['onboarding', 'code', code] as const,
   tenant: (tenantId: string) => ['tenant', tenantId] as const,
   gyms: (tenantId: string) => ['tenant', tenantId, 'gyms'] as const,

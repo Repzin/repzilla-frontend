@@ -8,6 +8,8 @@ export const envSchema = z
     PROD: z.boolean(),
     // Empty in dev: requests go to the same origin and the Vite proxy forwards /api.
     VITE_API_ORIGIN: z.union([z.literal(''), z.url({ protocol: /^https?$/ })]).default(''),
+    // Shown on the pending/rejected screens (D-14).
+    VITE_SUPPORT_EMAIL: z.email().default('support@example.com'),
     VITE_WORKOS_CLIENT_ID: z.string().regex(/^client_[A-Za-z0-9]+$/),
     // Custom auth domain (D-02): host only, no scheme.
     VITE_WORKOS_API_HOSTNAME: z
