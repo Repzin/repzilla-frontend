@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Building2, Home, PanelLeft, ShieldUser } from 'lucide-react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { endSession, useAuth, useConsoleSession } from '@repzin/auth';
 import {
   AccountMenu,
   AppHeader,
-  Button,
-  Dialog,
+  BackLink,
+  LazyBoundary,
   Dock,
   DockItem,
   IconButton,
@@ -14,9 +14,13 @@ import {
   SidebarItem,
 } from '@repzin/ui';
 import { env } from '../../env';
+import { parentPath } from '../parent-path';
 import { startIdleWatch } from '../idle';
 import { useIdleStore } from '../stores/idle.store';
 import { useShellStore } from '../stores/shell.store';
+
+const loadIdleWarning = () => import('./idle-warning-dialog');
+const IdleWarningDialog = lazy(loadIdleWarning);
 
 const ITEMS = [
   { to: '/', label: 'Home', icon: <Home />, end: true },
@@ -32,9 +36,14 @@ export function ConsoleShell() {
   const setCollapsed = useShellStore((s) => s.setSidebarCollapsed);
   const warningOpen = useIdleStore((s) => s.warningOpen);
 
-  useEffect(() => startIdleWatch(env.VITE_IDLE_MINUTES), []);
+  useEffect(() => {
+    // Fetch the warning dialog now, so a flaky network later can't stop the warning from appearing.
+    void loadIdleWarning().catch(() => undefined);
+    return startIdleWatch(env.VITE_IDLE_MINUTES);
+  }, []);
 
   const name = session.kind === 'operator' ? session.operator.name : (user?.email ?? 'Operator');
+  const back = parentPath(pathname);
   const isActive = (to: string, end: boolean) => (end ? pathname === to : pathname.startsWith(to));
 
   return (
@@ -58,10 +67,10 @@ export function ConsoleShell() {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 p-4 md:px-8">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-2 md:px-8">
           <IconButton
             label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-            className="max-md:hidden"
+            className="size-9 max-md:hidden [&_svg]:size-[18px]"
             onClick={() => setCollapsed(!collapsed)}
           >
             <PanelLeft />
@@ -82,7 +91,14 @@ export function ConsoleShell() {
             }
           />
         </div>
-        <main className="flex-1 px-4 pb-28 md:px-8 md:pb-8">
+        <main
+          className={`flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
+        >
+          {back ? (
+            <div className="mb-2">
+              <BackLink label={back.label} link={<Link to={back.to} />} />
+            </div>
+          ) : null}
           <Outlet />
         </main>
       </div>
@@ -101,14 +117,11 @@ export function ConsoleShell() {
         </Dock>
       </div>
 
-      <Dialog
-        open={warningOpen}
-        onOpenChange={() => useIdleStore.getState().touch()}
-        title="You'll be signed out in 2 minutes"
-        description="You've been inactive for a while. Stay signed in to keep working."
-      >
-        <Button onClick={() => useIdleStore.getState().touch()}>Stay signed in</Button>
-      </Dialog>
+      {warningOpen ? (
+        <LazyBoundary fallback={null}>
+          <IdleWarningDialog />
+        </LazyBoundary>
+      ) : null}
     </div>
   );
 }

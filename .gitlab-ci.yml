@@ -15,10 +15,16 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
-stages: [verify]
+stages: [verify, e2e]
 
 verify:
   stage: verify
+  variables:
+    # Placeholders so the production build and its hosting checks can run; nothing real is needed to verify.
+    CI_PREVIEW: '1'
+    VITE_API_ORIGIN: 'http://localhost:9'
+    VITE_WORKOS_CLIENT_ID: 'client_CIplaceholder'
+    VITE_WORKOS_API_HOSTNAME: 'auth.example.com'
   script:
     - npm ci
     - npm run verify
@@ -52,3 +58,21 @@ api-breaking-changes:
   allow_failure: true
   script:
     - oasdiff breaking base-spec.json packages/api/spec/repzin-v1.json --fail-on ERR
+
+e2e:
+  stage: e2e
+  # Keep this image version equal to the installed @playwright/test version.
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  variables:
+    CI_PREVIEW: '1'
+    VITE_API_ORIGIN: 'http://localhost:9' # nothing listens; requests are intercepted
+    VITE_WORKOS_CLIENT_ID: 'client_CIplaceholder'
+    VITE_WORKOS_API_HOSTNAME: 'auth.example.com'
+  script:
+    - npm ci
+    - npm run build
+    - npm run e2e
+  artifacts:
+    when: on_failure
+    paths: [playwright-report/]
+    expire_in: 7 days

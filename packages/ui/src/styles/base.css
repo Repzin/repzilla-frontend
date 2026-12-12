@@ -28,3 +28,54 @@
     }
   }
 }
+
+/* Where the browser supports it (Chromium 135+), style the opened option list to
+   match the kit. Elsewhere the native popup is used, which is fine. */
+@supports (appearance: base-select) {
+  .rz-select,
+  .rz-select::picker(select) {
+    appearance: base-select;
+  }
+  .rz-select::picker-icon {
+    display: none;
+  }
+  .rz-select::picker(select) {
+    box-sizing: border-box;
+    inset: auto;
+    top: anchor(bottom);
+    left: calc(anchor(left) - 14px);
+    min-width: calc(anchor-size(width) + 28px);
+    margin: 6px 0 0;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow:
+      inset 0 0 0 1px var(--line-strong),
+      0 12px 32px rgb(0 0 0 / 0.25);
+  }
+  .rz-select option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: var(--radius-inner);
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .rz-select option:hover,
+  .rz-select option:focus-visible {
+    background: var(--surface-2);
+    box-shadow: none;
+  }
+  .rz-select option:checked {
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  .rz-select option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}

@@ -14,6 +14,12 @@ export { formatLkr, parseMoneyInput } from './money';
 export { LK_PREFIX, lkLocalToE164, e164ToLkLocal, formatPhone } from './phone';
 export { slugify } from './slug';
 export {
+  SUPPORT_REASON_MAX,
+  SUPPORT_REASON_ASCII_ERROR,
+  normalizeSupportReason,
+  type SupportReasonResult,
+} from './support-reason';
+export {
   SEARCH_MAX,
   tenantCode,
   gymCode,
@@ -30,7 +36,15 @@ export {
 } from './validation';
 export { useDebouncedValue } from './use-debounced-value';
 export { safeHref } from './safe-href';
-export { logger, redact, setErrorReporter, setLoggerDevMode, type LogContext } from './logger';
+export { installGlobalErrorHandlers } from './global-handlers';
+export {
+  logger,
+  redact,
+  reportError,
+  setErrorReporter,
+  setLoggerDevMode,
+  type LogContext,
+} from './logger';
 export { registerStoreReset, resetAllStores } from './store/registry';
 export { createStore, type SetState } from './store/create-store';
 export { createPersistedStore, bindUserScopedStores } from './store/create-persisted-store';

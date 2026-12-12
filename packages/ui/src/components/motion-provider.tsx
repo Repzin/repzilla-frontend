@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react';
-import { MotionConfig } from 'motion/react';
+import { LazyMotion, MotionConfig } from 'motion/react';
 
-/** Wrap each app once. Makes `motion` honour the OS "reduce motion" setting. */
+const loadFeatures = () => import('./motion-features').then((m) => m.default);
+
+/** Wrap each app once. Honours the OS "reduce motion" setting; animation code loads after first paint. */
 export function MotionProvider({ children }: { children: ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={loadFeatures}>{children}</LazyMotion>
+    </MotionConfig>
+  );
 }

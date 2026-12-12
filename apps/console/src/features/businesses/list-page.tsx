@@ -22,6 +22,7 @@ import {
   Tr,
   UnderlineTabs,
   useIsDesktop,
+  VisuallyHidden,
 } from '@repzin/ui';
 import { PAGE_SIZE, usePlatformTenantCounts, usePlatformTenants } from './api';
 import { buildParams, parseTenantParams } from '../../shared/list-params';
@@ -171,6 +172,9 @@ export function BusinessesPage() {
               <Th>Origin</Th>
               <Th>Submitted</Th>
               <Th>Status</Th>
+              <Th>
+                <VisuallyHidden>Manage</VisuallyHidden>
+              </Th>
             </Tr>
           </THead>
           <TBody>
@@ -189,6 +193,13 @@ export function BusinessesPage() {
                     <TenantStatusBadge status={row.status} />
                     <Readiness row={row} />
                   </span>
+                </Td>
+                <Td className="text-right">
+                  <Button size="sm" variant="tonal" asChild>
+                    <Link to={`/businesses/${row.id}`} aria-label={`Manage ${row.name}`}>
+                      Manage
+                    </Link>
+                  </Button>
                 </Td>
               </Tr>
             ))}

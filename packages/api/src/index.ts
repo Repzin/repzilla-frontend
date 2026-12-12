@@ -41,4 +41,22 @@ export {
   platformMeSchema,
   usePlatformMe,
 } from './endpoints/platform-me';
+export { tenantProfileQuery, useTenantProfile, useUpdateTenant } from './endpoints/tenant';
+export {
+  type GymStatusAction,
+  gymsQuery,
+  useCreateGym,
+  useGyms,
+  useSetGymStatus,
+  useUpdateGym,
+} from './endpoints/gyms';
+export {
+  type EmployeeAction,
+  employeesQuery,
+  useEmployee,
+  useEmployeeAction,
+  useEmployees,
+  useInviteEmployee,
+  useUpdateEmployeeAccess,
+} from './endpoints/employees';
 export * from './types';

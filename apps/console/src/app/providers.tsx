@@ -4,14 +4,12 @@ import { RouterProvider } from 'react-router';
 import { CONSOLE_RETURN_TO, RepzinAuthProvider } from '@repzin/auth';
 import { createQueryClient } from '@repzin/api';
 import { FullScreenSpinner, MotionProvider, Toaster, startThemeSync } from '@repzin/ui';
+import { getSupportReason } from '../shared/support-mode/support-mode.store';
 import { env } from '../env';
 import { createAppRouter } from './router';
 
 const queryClient = createQueryClient();
 const router = createAppRouter();
-
-// Console support mode arrives in Phase 6; until then no reason is ever sent.
-const getSupportReason = () => null;
 
 const ReactQueryDevtools = env.DEV
   ? lazy(() =>

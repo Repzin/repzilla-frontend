@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { LayoutGroup, motion } from 'motion/react';
+import { LayoutGroup } from 'motion/react';
+import * as m from 'motion/react-m';
 import { cn } from '../lib/cn';
 import { renderAs } from '../lib/render-as';
 
@@ -53,7 +54,7 @@ export function UnderlineTabs({
                   active ? { 'aria-current': 'page' } : {},
                 )}
                 {active ? (
-                  <motion.span
+                  <m.span
                     layoutId="tab-indicator"
                     aria-hidden
                     className="absolute inset-x-0 bottom-0 h-0.5 bg-(--tab-indicator)"

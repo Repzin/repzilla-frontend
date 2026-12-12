@@ -13,12 +13,15 @@ export interface ApiClientConfig {
   refreshAccessToken: () => Promise<string | null>;
   /** Called when a request is still 401 after one refresh. Must be idempotent (many requests can fail at once). */
   onSessionExpired: () => void;
-  /** Console support mode only: the operator's reason, or null. */
-  getSupportReason?: () => string | null;
+  /**
+   * Console support mode only: the operator's reason for writes inside `tenantId`, or null. The tenant is
+   * passed so a reason given for one business can never ride on a request to another.
+   */
+  getSupportReason?: (tenantId: string) => string | null;
 }
 
 const WRITE_METHODS = new Set(['post', 'put', 'patch', 'delete']);
-const SUPPORT_REASON_PATHS = /^\/api\/v1\/tenants\//;
+const SUPPORT_REASON_PATHS = /^\/api\/v1\/tenants\/([^/?#]+)/;
 type RetriableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
 let config: ApiClientConfig | null = null;
@@ -62,9 +65,10 @@ function createHttp(origin: string): AxiosInstance {
     if (token) req.headers.set('Authorization', `Bearer ${token}`);
 
     const method = (req.method ?? 'get').toLowerCase();
-    const reason = cfg.getSupportReason?.() ?? null;
-    if (reason && WRITE_METHODS.has(method) && SUPPORT_REASON_PATHS.test(req.url ?? '')) {
-      req.headers.set('X-Support-Reason', reason);
+    const tenantId = SUPPORT_REASON_PATHS.exec(req.url ?? '')?.[1];
+    if (tenantId && WRITE_METHODS.has(method)) {
+      const reason = cfg.getSupportReason?.(decodeURIComponent(tenantId)) ?? null;
+      if (reason) req.headers.set('X-Support-Reason', reason);
     }
     return req;
   });

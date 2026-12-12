@@ -20,6 +20,10 @@ export interface OverlayProps {
   className?: string | undefined;
 }
 
+/** The scrolling part of a popup: only this scrolls, so the rounded corners and the title stay put. */
+const BODY =
+  'flex min-h-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin]';
+
 function Header({
   title,
   hideTitle,
@@ -45,7 +49,7 @@ function Header({
       {dismissible !== false ? (
         <RadixDialog.Close
           aria-label={closeLabel ?? 'Close'}
-          className="inline-flex size-9 shrink-0 items-center justify-center rounded-round bg-(--button-tonal-bg) text-ink hover:bg-(--button-tonal-bg-hover)"
+          className="inline-flex size-9 shrink-0 items-center justify-center rounded-round bg-(--button-tonal-bg) text-ink shadow-[inset_0_0_0_1px_var(--button-tonal-border)] hover:bg-(--button-tonal-bg-hover)"
         >
           <X aria-hidden className="size-5" />
         </RadixDialog.Close>
@@ -101,18 +105,20 @@ export function Dialog(props: OverlayProps) {
       dismissible={dismissible}
       description={description}
       contentClassName={cn(
-        'rz-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-130 flex-col gap-4 overflow-y-auto rounded-(--dialog-radius) bg-(--dialog-bg) p-6 shadow-[var(--shadow-3),inset_0_0_0_1px_var(--line)] [transform:translate(-50%,-50%)]',
+        'rz-dialog fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-130 flex-col overflow-hidden rounded-(--dialog-radius) bg-(--dialog-bg) shadow-[var(--shadow-3),inset_0_0_0_1px_var(--line)] [transform:translate(-50%,-50%)]',
         className,
       )}
     >
-      <Header
-        title={title}
-        hideTitle={hideTitle}
-        description={description}
-        dismissible={dismissible}
-        closeLabel={closeLabel}
-      />
-      {children}
+      <div className="px-6 pt-6 pb-4">
+        <Header
+          title={title}
+          hideTitle={hideTitle}
+          description={description}
+          dismissible={dismissible}
+          closeLabel={closeLabel}
+        />
+      </div>
+      <div className={BODY + ' px-6 pb-6'}>{children}</div>
     </Shell>
   );
 }
@@ -126,19 +132,21 @@ export function Sheet(props: OverlayProps) {
       dismissible={dismissible}
       description={description}
       contentClassName={cn(
-        'rz-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] max-w-130 flex-col gap-4 overflow-y-auto rounded-t-(--sheet-radius) bg-(--sheet-bg) px-5 pt-2 pb-[calc(24px+env(safe-area-inset-bottom))] shadow-overlay',
+        'rz-sheet fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[90dvh] max-w-130 flex-col overflow-hidden rounded-t-(--sheet-radius) bg-(--sheet-bg) shadow-overlay',
         className,
       )}
     >
-      <div aria-hidden className="mx-auto h-[5px] w-9 shrink-0 rounded-round bg-line-strong" />
-      <Header
-        title={title}
-        hideTitle={hideTitle}
-        description={description}
-        dismissible={dismissible}
-        closeLabel={closeLabel}
-      />
-      {children}
+      <div className="flex flex-col gap-4 px-5 pt-2 pb-4">
+        <div aria-hidden className="mx-auto h-[5px] w-9 shrink-0 rounded-round bg-line-strong" />
+        <Header
+          title={title}
+          hideTitle={hideTitle}
+          description={description}
+          dismissible={dismissible}
+          closeLabel={closeLabel}
+        />
+      </div>
+      <div className={BODY + ' px-5 pb-[calc(24px+env(safe-area-inset-bottom))]'}>{children}</div>
     </Shell>
   );
 }

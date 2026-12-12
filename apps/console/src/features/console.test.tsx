@@ -238,7 +238,7 @@ describe('console', () => {
     it('labels activity by the API actor kinds, not just "System"', async () => {
       const event = (eventId: string, actorKind: string, operatorId: string | null = null) => ({
         id: eventId,
-        action: `a.${eventId}`,
+        action: `tenant.${eventId}`,
         entityType: 'tenant',
         entityId: id,
         details: '{}',
@@ -258,12 +258,14 @@ describe('console', () => {
         }),
       });
       renderAt(`/businesses/${id}`);
-      // The label sits in the <li>; the matched text is only the action <span> inside it.
+      // The label is a badge inside the <li>; the actor text sits in the same <li>.
       const row = (name: RegExp) => screen.getByText(name).closest('li');
-      await screen.findByText(/a\.op/);
-      await waitFor(() => expect(row(/a\.op/)).toHaveTextContent('Repzin operator (Me Operator)'));
-      expect(row(/a\.emp/)).toHaveTextContent('Owner/staff');
-      expect(row(/a\.sys/)).toHaveTextContent('System');
+      await screen.findByText(/Business op/);
+      await waitFor(() =>
+        expect(row(/Business op/)).toHaveTextContent('Repzin operator (Me Operator)'),
+      );
+      expect(row(/Business emp/)).toHaveTextContent('Owner/staff');
+      expect(row(/Business sys/)).toHaveTextContent('System');
     });
 
     it('disables Activate when every owner invitation expired', async () => {

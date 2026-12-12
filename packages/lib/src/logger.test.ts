@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { logger, redact, setErrorReporter, setLoggerDevMode } from './logger';
+import { logger, redact, reportError, setErrorReporter, setLoggerDevMode } from './logger';
 
 describe('logger', () => {
   afterEach(() => {
@@ -38,5 +38,32 @@ describe('logger', () => {
     setLoggerDevMode(true);
     logger.info('visible');
     expect(infoSpy).toHaveBeenCalledWith('visible');
+  });
+});
+
+describe('scrubbing for reports', () => {
+  afterEach(() => {
+    setErrorReporter(null);
+  });
+
+  it('removes bearer tokens, support reasons, emails and query strings', () => {
+    const out = redact(
+      'GET /api/v1/me?email=a@example.com&x=1 failed, Authorization: Bearer abc123.def X-Support-Reason: customer phoned',
+    );
+    expect(out).not.toMatch(/abc123|customer phoned|a@example\.com|x=1/);
+    expect(out).toContain('[redacted-query]');
+  });
+
+  it('keeps ordinary question marks', () => {
+    expect(redact('What happened? Nothing.')).toBe('What happened? Nothing.');
+  });
+
+  it('reportError scrubs the message before it reaches the reporter', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reporter = vi.fn();
+    setErrorReporter(reporter);
+    reportError(new Error('boom for owner@example.com with Bearer tok_secret'));
+    const [message] = reporter.mock.calls[0] ?? [];
+    expect(message).toBe('Error: boom for [redacted-email] with Bearer [redacted-token]');
   });
 });
