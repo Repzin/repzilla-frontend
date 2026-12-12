@@ -1,37 +1,61 @@
 {
-  "name": "repzilla-frontend",
+  "name": "repzin-frontend",
   "private": true,
-  "version": "0.0.0",
   "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11"
   },
-  "dependencies": {
-    "@radix-ui/react-slot": "^1.5.0",
-    "@tailwindcss/vite": "^4.3.3",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "lucide-react": "^1.61.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.4",
-    "tailwind-merge": "^3.7.0",
-    "tailwindcss": "^4.3.3"
+  "scripts": {
+    "dev": "concurrently -k -n portal,console -c green,cyan \"npm:dev:portal\" \"npm:dev:console\"",
+    "dev:portal": "npm run dev -w @repzin/portal",
+    "dev:console": "npm run dev -w @repzin/console",
+    "build": "npm run build -w @repzin/portal && npm run build -w @repzin/console",
+    "typecheck": "tsc -p tsconfig.json && npm run typecheck --workspaces --if-present",
+    "lint": "oxlint",
+    "check:boundaries": "node scripts/check-boundaries.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "theme:build": "npm run theme:build -w @repzin/ui",
+    "theme:check": "npm run theme:check -w @repzin/ui",
+    "api:sync": "node scripts/api-sync.mjs && node scripts/api-gen.mjs",
+    "api:gen": "node scripts/api-gen.mjs",
+    "api:check": "node scripts/api-check.mjs",
+    "verify": "npm run format:check && npm run lint && npm run check:boundaries && npm run theme:check && npm run api:check && npm run typecheck && npm run test && npm run build"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
     "@rolldown/plugin-babel": "^0.2.4",
+    "@tailwindcss/vite": "^4.3.3",
+    "@tanstack/react-query-devtools": "^5.108.6",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "axe-core": "^4.14.1",
     "babel-plugin-react-compiler": "^1.0.0",
+    "concurrently": "^10.1.0",
+    "jsdom": "^29.1.1",
+    "msw": "^3.0.9",
+    "openapi-typescript": "^7.13.0",
     "oxlint": "^1.88.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
-    "vite": "^8.3.4"
+    "vite": "^8.3.4",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

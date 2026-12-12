@@ -1,28 +1,45 @@
-# Repzin
+# Repzin Frontend
 
-A mobile-first gym management demo built with React, TypeScript, Vite, Tailwind CSS, shadcn-style UI primitives, and Lucide icons.
+Monorepo for the Repzin frontend applications and shared packages (npm workspaces).
 
-## Run
+## Structure
 
-- `npm install`
-- `npm run dev`
-- `npm run build` for the production bundle
-- `npm run lint` for source checks
+- **Apps (`apps/`)**
+  - `@repzin/portal` (`apps/portal`): Gym owners and staff web app (dev port `5173`, preview `4173`)
+  - `@repzin/console` (`apps/console`): Repzin platform operators web app (dev port `5174`, preview `4174`)
+- **Packages (`packages/`)**
+  - `@repzin/lib`: Shared utilities, env validation, and store helpers
+  - `@repzin/api`: OpenAPI types, typed axios client, errors, and query hooks
+  - `@repzin/auth`: AuthKit wiring, session model, and permissions
+  - `@repzin/ui`: Design tokens and shared UI components
+  - `@repzin/test-utils`: MSW server, builders, and test helpers
+- **Prototype (`legacy/`)**: Original localStorage prototype kept for reference only (removed in Phase 7).
 
-## Screens
+## Requirements
 
-- `/`: daily attendance, membership filters, member search, and quick actions
-- `/members/:id`: member attendance calendar, four status filters, and payment history
-- `/add`: shared action launcher
-- `/gym`: metrics, published/draft packages, and team
-- `/members/new`: member details, simulated biometric capture, and confirmation
-- `/packages/new`: package creation with draft/published status
-- `/payments/new`: member search, package selection, calculated membership dates, and payment recording
+- Node.js `24.x` (see `.nvmrc`) and npm `11+`
 
-Member, package, payment, and theme changes persist in browser local storage using `repzin-` keys. Clear these keys to reset the demo. Historical attendance is illustrative; registration does not create a check-in. Biometric scanning is simulated. No API calls or authentication are implemented.
+## Getting Started
 
-The app uses one shared route per action flow, regardless of entry point. Theme tokens in `src/index.css` cover light and dark mode. Shared Button primitives are in `src/components/ui`; `components.json` and the `@/` alias support adding further shadcn components.
+```bash
+npm install
+```
 
-Production hosting must serve `index.html` for application routes (SPA fallback).
+Copy each app's environment template if you need custom local settings:
 
-Build and lint were checked. Visual testing was intentionally omitted.
+- `apps/portal/.env.example` → `apps/portal/.env.local`
+- `apps/console/.env.example` → `apps/console/.env.local`
+
+`VITE_*` variables are bundled into browser code—never put secrets there. `API_PROXY_TARGET` (default `http://localhost:5044`) stays server-side for the Vite `/api` proxy.
+
+## Common Commands
+
+- `npm run dev` — Run both portal (`:5173`) and console (`:5174`) dev servers
+- `npm run dev:portal` / `npm run dev:console` — Run a single app
+- `npm run verify` — Run formatting check, lint, boundary checks, theme check, typecheck, tests, and production builds
+- `npm run format` — Format code with Prettier
+- `npm run theme:build` / `npm run theme:check` — Regenerate or verify `packages/ui/src/styles/theme.css`
+
+## Documentation
+
+See the implementation plans in [docs/local/plans/README.md](docs/local/plans/README.md).

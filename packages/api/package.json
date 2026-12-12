@@ -1,0 +1,23 @@
+{
+  "name": "@repzin/api",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repzin/lib": "*",
+    "@tanstack/react-query": "^5.108.6",
+    "axios": "^1.22.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@repzin/test-utils": "*"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  }
+}

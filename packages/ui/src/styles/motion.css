@@ -1,0 +1,118 @@
+@keyframes rz-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rz-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rz-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes rz-dialog-out {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+}
+@keyframes rz-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes rz-sheet-out {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes rz-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes rz-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.rz-scrim[data-state='open'] {
+  animation: rz-scrim-in var(--dur-base) var(--ease-out);
+}
+.rz-scrim[data-state='closed'] {
+  animation: rz-scrim-out var(--dur-base) var(--ease-out);
+}
+.rz-dialog[data-state='open'] {
+  animation: rz-dialog-in var(--dur-slow) var(--ease-out);
+}
+.rz-dialog[data-state='closed'] {
+  animation: rz-dialog-out var(--dur-base) var(--ease-out);
+}
+.rz-sheet[data-state='open'] {
+  animation: rz-sheet-in var(--dur-slow) var(--ease-out);
+}
+.rz-sheet[data-state='closed'] {
+  animation: rz-sheet-out var(--dur-base) var(--ease-out);
+}
+.rz-toast-enter {
+  animation: rz-toast-in var(--dur-base) var(--ease-out);
+}
+.rz-skeleton {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ink) 8%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: rz-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rz-skeleton {
+    animation: none;
+    background-image: none;
+  }
+  .rz-dialog[data-state],
+  .rz-sheet[data-state],
+  .rz-toast-enter {
+    animation-name: rz-scrim-in;
+  }
+  .rz-dialog[data-state='closed'],
+  .rz-sheet[data-state='closed'] {
+    animation-name: rz-scrim-out;
+  }
+}
