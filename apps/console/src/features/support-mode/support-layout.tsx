@@ -30,7 +30,10 @@ export function SupportLayout() {
   });
 
   const [dialog, setDialog] = useState(false);
-  const pendingAsk = useRef<((confirmed: boolean) => void) | null>(null);
+  // One shared ask: two writes that fail together wait on the same dialog instead of orphaning each other.
+  const pendingAsk = useRef<{ promise: Promise<boolean>; resolve: (ok: boolean) => void } | null>(
+    null,
+  );
 
   const dropTenantData = useCallback(() => {
     // What an operator saw inside a business must not linger for the next one.
@@ -68,18 +71,22 @@ export function SupportLayout() {
       selfEmployeeId: null,
       path: (sub) => `${base}/${sub}`,
       // The server said the reason was missing or refused: ask again, then the caller retries once.
-      requestSupportReason: () =>
-        new Promise<boolean>((resolve) => {
-          pendingAsk.current = resolve;
+      requestSupportReason: () => {
+        if (!pendingAsk.current) {
+          let resolve!: (ok: boolean) => void;
+          const promise = new Promise<boolean>((r) => (resolve = r));
+          pendingAsk.current = { promise, resolve };
           setDialog(true);
-        }),
+        }
+        return pendingAsk.current.promise;
+      },
     }),
     [tenantId, status, base],
   );
 
   const settle = (confirmed: boolean) => {
     setDialog(false);
-    pendingAsk.current?.(confirmed);
+    pendingAsk.current?.resolve(confirmed);
     pendingAsk.current = null;
   };
 

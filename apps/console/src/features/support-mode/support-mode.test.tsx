@@ -106,7 +106,9 @@ describe('console support mode', () => {
   it('redirects a reload to the detail page and opens the reason dialog', async () => {
     serve();
     const router = renderAt(`/businesses/${TENANT}/support/branches`);
-    expect(await screen.findByRole('dialog', { name: 'Open in support mode' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('dialog', { name: 'Open in support mode' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(`/businesses/${TENANT}`);
   });
 

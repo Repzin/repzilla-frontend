@@ -1,12 +1,10 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Building2, Home, PanelLeft, ShieldUser } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { endSession, useAuth, useConsoleSession } from '@repzin/auth';
 import {
   AccountMenu,
   AppHeader,
-  Button,
-  Dialog,
   Dock,
   DockItem,
   IconButton,
@@ -17,6 +15,8 @@ import { env } from '../../env';
 import { startIdleWatch } from '../idle';
 import { useIdleStore } from '../stores/idle.store';
 import { useShellStore } from '../stores/shell.store';
+
+const IdleWarningDialog = lazy(() => import('./idle-warning-dialog'));
 
 const ITEMS = [
   { to: '/', label: 'Home', icon: <Home />, end: true },
@@ -101,14 +101,11 @@ export function ConsoleShell() {
         </Dock>
       </div>
 
-      <Dialog
-        open={warningOpen}
-        onOpenChange={() => useIdleStore.getState().touch()}
-        title="You'll be signed out in 2 minutes"
-        description="You've been inactive for a while. Stay signed in to keep working."
-      >
-        <Button onClick={() => useIdleStore.getState().touch()}>Stay signed in</Button>
-      </Dialog>
+      {warningOpen ? (
+        <Suspense fallback={null}>
+          <IdleWarningDialog />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

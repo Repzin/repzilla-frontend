@@ -1,8 +1,6 @@
 import { Navigate, type RouteObject } from 'react-router';
-import { BranchesPage, SettingsPage, StaffListPage } from '@repzin/business-admin';
+import { lazyPage } from '../../shared/lazy-page';
 import { RequireSupportMode } from './require-support-mode';
-import { SupportLayout } from './support-layout';
-import { SupportStaffRoute } from './support-staff-route';
 
 /** `/businesses/:tenantId/support/*`: the shared admin screens, reachable only in support mode. */
 export const supportRoutes: RouteObject = {
@@ -10,13 +8,25 @@ export const supportRoutes: RouteObject = {
   element: <RequireSupportMode />,
   children: [
     {
-      element: <SupportLayout />,
+      ...lazyPage(() => import('./support-layout').then((m) => m.SupportLayout)),
       children: [
         { index: true, element: <Navigate to="branches" replace /> },
-        { path: 'branches', element: <BranchesPage /> },
-        { path: 'staff', element: <StaffListPage /> },
-        { path: 'staff/:employeeId', element: <SupportStaffRoute /> },
-        { path: 'settings', element: <SettingsPage /> },
+        {
+          path: 'branches',
+          ...lazyPage(() => import('@repzin/business-admin/screens').then((m) => m.BranchesPage)),
+        },
+        {
+          path: 'staff',
+          ...lazyPage(() => import('@repzin/business-admin/screens').then((m) => m.StaffListPage)),
+        },
+        {
+          path: 'staff/:employeeId',
+          ...lazyPage(() => import('./support-staff-route').then((m) => m.SupportStaffRoute)),
+        },
+        {
+          path: 'settings',
+          ...lazyPage(() => import('@repzin/business-admin/screens').then((m) => m.SettingsPage)),
+        },
       ],
     },
   ],

@@ -1,10 +1,6 @@
+import { FullScreenSpinner } from '@repzin/ui';
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
-import { BusinessesPage } from '../features/businesses/list-page';
-import { BusinessDetailPage } from '../features/businesses/detail-page';
-import { CreateBusinessPage } from '../features/businesses/create-page';
-import { EditApplicationPage } from '../features/businesses/edit-page';
-import { OperatorsPage } from '../features/operators/operators-page';
-import { AcceptInvitePage } from '../features/operators/accept-invite-page';
+import { lazyPage } from '../shared/lazy-page';
 import { supportRoutes } from '../features/support-mode/support-routes';
 import { RequireAuth } from './guards/require-auth';
 import { RequireOperator } from './guards/require-operator';
@@ -15,7 +11,6 @@ import { LoginPage } from './pages/login-page';
 import { NotFoundPage } from './pages/not-found-page';
 import { NotOperatorPage } from './pages/not-operator-page';
 import { RouteErrorPage } from './pages/route-error-page';
-import { ConsoleHomePage } from './pages/session-redirect';
 import { SignInPage } from './pages/sign-in-page';
 import { VerifyEmailPage } from './pages/verify-email-page';
 
@@ -23,6 +18,7 @@ export const consoleRoutes: RouteObject[] = [
   {
     element: <Outlet />,
     errorElement: <RouteErrorPage />,
+    HydrateFallback: FullScreenSpinner,
     children: [
       { path: '/sign-in', element: <SignInPage /> },
       { path: '/login', element: <LoginPage /> },
@@ -34,7 +30,14 @@ export const consoleRoutes: RouteObject[] = [
           {
             element: <RequireVerified />,
             children: [
-              { path: '/accept-invite', element: <AcceptInvitePage /> },
+              {
+                path: '/accept-invite',
+                ...lazyPage(() =>
+                  import('../features/operators/accept-invite-page').then(
+                    (m) => m.AcceptInvitePage,
+                  ),
+                ),
+              },
               { path: '/not-an-operator', element: <NotOperatorPage /> },
               {
                 element: <RequireOperator />,
@@ -42,12 +45,50 @@ export const consoleRoutes: RouteObject[] = [
                   {
                     element: <ConsoleShell />,
                     children: [
-                      { index: true, element: <ConsoleHomePage /> },
-                      { path: 'businesses', element: <BusinessesPage /> },
-                      { path: 'businesses/new', element: <CreateBusinessPage /> },
-                      { path: 'businesses/:tenantId', element: <BusinessDetailPage /> },
-                      { path: 'businesses/:tenantId/edit', element: <EditApplicationPage /> },
-                      { path: 'operators', element: <OperatorsPage /> },
+                      {
+                        index: true,
+                        ...lazyPage(() =>
+                          import('./pages/session-redirect').then((m) => m.ConsoleHomePage),
+                        ),
+                      },
+                      {
+                        path: 'businesses',
+                        ...lazyPage(() =>
+                          import('../features/businesses/list-page').then((m) => m.BusinessesPage),
+                        ),
+                      },
+                      {
+                        path: 'businesses/new',
+                        ...lazyPage(() =>
+                          import('../features/businesses/create-page').then(
+                            (m) => m.CreateBusinessPage,
+                          ),
+                        ),
+                      },
+                      {
+                        path: 'businesses/:tenantId',
+                        ...lazyPage(() =>
+                          import('../features/businesses/detail-page').then(
+                            (m) => m.BusinessDetailPage,
+                          ),
+                        ),
+                      },
+                      {
+                        path: 'businesses/:tenantId/edit',
+                        ...lazyPage(() =>
+                          import('../features/businesses/edit-page').then(
+                            (m) => m.EditApplicationPage,
+                          ),
+                        ),
+                      },
+                      {
+                        path: 'operators',
+                        ...lazyPage(() =>
+                          import('../features/operators/operators-page').then(
+                            (m) => m.OperatorsPage,
+                          ),
+                        ),
+                      },
                       supportRoutes,
                     ],
                   },

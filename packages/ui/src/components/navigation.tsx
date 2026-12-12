@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { LayoutGroup, motion } from 'motion/react';
+import { LayoutGroup } from 'motion/react';
+import * as m from 'motion/react-m';
 import { cn } from '../lib/cn';
 import { renderAs } from '../lib/render-as';
 
@@ -105,7 +106,7 @@ export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'coun
     'relative flex h-12 min-w-12 items-center justify-center gap-2 rounded-[14px] px-3.5 text-[15px] font-semibold text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
     <>
       {active ? (
-        <motion.span
+        <m.span
           layoutId="dock-pill"
           aria-hidden
           className="absolute inset-0 rounded-[14px] bg-(--dock-active-bg)"

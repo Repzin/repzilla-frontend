@@ -1,5 +1,2 @@
+// Light entry: only the context. Screens are in '@repzin/business-admin/screens' (lazy-loaded by the apps).
 export { BusinessAdminContext, useBusinessAdmin, type BusinessAdminContextValue } from './context';
-export { SettingsPage } from './settings/settings-page';
-export { BranchesPage } from './branches/branches-page';
-export { StaffListPage } from './staff/staff-list-page';
-export { StaffMemberPage } from './staff/staff-member-page';
