@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Plus, Search } from 'lucide-react';
 import { Link, NavLink, useSearchParams } from 'react-router';
 import { formatPhone, useDebouncedValue } from '@repzin/lib';
@@ -62,11 +62,23 @@ export function StaffListPage() {
   const debounced = useDebouncedValue(text, 300);
   // The URL is the only source of the filter; typing reaches it after the debounce, and a new
   // search always starts again from page 1.
+  const lastDebounced = useRef(debounced);
+  const written = useRef(q);
   useEffect(() => {
+    // Only a new typed value may write the URL; otherwise Back/Forward would be overwritten by stale text.
+    if (lastDebounced.current === debounced) return;
+    lastDebounced.current = debounced;
     const next = debounced.trim().slice(0, 100) || undefined;
     if (next === q) return;
+    written.current = next;
     setParams(buildStaffParams({ q: next, status, gymId }), { replace: true });
   }, [debounced, q, status, gymId, setParams]);
+  // The URL changed from outside (Back, a link): show it in the box.
+  useEffect(() => {
+    if (q === written.current) return;
+    written.current = q;
+    setText(q ?? '');
+  }, [q]);
 
   const gyms = useGyms(tenantId);
   const list = useEmployees(tenantId, { q, status, gymId, page, pageSize: STAFF_PAGE_SIZE });

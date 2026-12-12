@@ -12,6 +12,9 @@ const ALLOWED_KEYS = new Set<keyof LogContext>(['code', 'status', 'traceId', 'ro
 const JWT_RE = /\beyJ[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+){1,2}\b/g;
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z]{2,}/gi;
 const DIGITS_RE = /\d{7,}/g;
+const BEARER_RE = /\bBearer\s+(?!\[redacted)[^\s,;]+/gi;
+const SUPPORT_REASON_RE = /x-support-reason\W+[^\n\r]*/gi;
+const QUERY_RE = /(?<=[\w/])\?[^\s#'"]+/g;
 
 let reporter: ErrorReporter | null = null;
 let devMode = false;
@@ -26,7 +29,10 @@ export function setLoggerDevMode(enabled: boolean): void {
 
 export function redact(message: string): string {
   return message
+    .replace(SUPPORT_REASON_RE, 'X-Support-Reason: [redacted-reason]')
     .replace(JWT_RE, '[redacted-token]')
+    .replace(BEARER_RE, 'Bearer [redacted-token]')
+    .replace(QUERY_RE, '?[redacted-query]')
     .replace(EMAIL_RE, '[redacted-email]')
     .replace(DIGITS_RE, '[redacted-digits]');
 }
@@ -78,3 +84,12 @@ export const logger = {
   error: (message: string, context?: Record<string, unknown>): void =>
     emit('error', message, context),
 };
+
+/** Reports an unexpected error (global handlers, error boundaries). The message is scrubbed like any log line. */
+export function reportError(error: unknown, context?: Record<string, unknown>): void {
+  const message =
+    error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : `Non-error thrown: ${String(error)}`;
+  logger.error(message, context);
+}

@@ -239,6 +239,22 @@ describe('StaffListPage', () => {
     expect(params.get('page')).toBe('2');
   });
 
+  it('puts typed search text in the URL after the debounce, once', async () => {
+    const seen: (string | null)[] = [];
+    server.use(
+      http.get('*/api/v1/tenants/:id/gyms', () => HttpResponse.json([])),
+      http.get('*/api/v1/tenants/:id/employees', ({ request }) => {
+        seen.push(new URL(request.url).searchParams.get('q'));
+        return HttpResponse.json(paged([]));
+      }),
+    );
+    renderScreen(<StaffListPage />, { path: '/staff' });
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Search staff'), 'ann');
+    await waitFor(() => expect(seen).toContain('ann'));
+    expect(seen.filter((q) => q === 'ann')).toHaveLength(1);
+  });
+
   it('ignores garbage in the URL', async () => {
     const seen: URLSearchParams[] = [];
     server.use(
