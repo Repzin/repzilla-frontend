@@ -130,7 +130,8 @@ function InviteForm({ onDone }: { onDone: () => void }) {
     <form
       className="flex flex-col gap-4"
       noValidate
-      onSubmit={(e) => void form.handleSubmit(submit)(e)}
+      // Field errors must not hide the role rule: show both on the same submit.
+      onSubmit={(e) => void form.handleSubmit(submit, () => setAccessError(accessIssue(access)))(e)}
     >
       {leftover.length > 0 ? (
         <Banner tone="danger">

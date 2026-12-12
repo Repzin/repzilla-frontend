@@ -381,3 +381,19 @@ describe('support mode', () => {
     expect(reads).toEqual([null]);
   });
 });
+
+describe('invite dialog', () => {
+  it('shows the role message together with field errors on the first submit', async () => {
+    server.use(
+      http.get('*/api/v1/tenants/:id/gyms', () => HttpResponse.json([buildGym({ id: GYM_A })])),
+      http.get('*/api/v1/tenants/:id/employees', () => HttpResponse.json(paged([]))),
+    );
+    renderScreen(<StaffListPage />, { path: '/staff' });
+    const user = userEvent.setup();
+    await user.click((await screen.findAllByRole('button', { name: 'Invite staff' }))[0]!);
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Send invitation' }));
+    expect(await within(dialog).findByText('Enter a name')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Choose a role at one branch/)).toBeInTheDocument();
+  });
+});
