@@ -143,7 +143,7 @@ describe('console support mode', () => {
 
     await user.click(screen.getByRole('button', { name: 'Exit' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/businesses/${TENANT}`));
-    expect(getSupportReason()).toBeNull();
+    expect(getSupportReason(TENANT)).toBeNull();
   });
 
   it('is read-only for a suspended business', async () => {

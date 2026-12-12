@@ -46,20 +46,21 @@ export function SupportLayout() {
     void navigate(`/businesses/${tenantId}`);
   }, [dropTenantData, navigate, tenantId]);
 
-  // Leaving the support routes ends support mode. Deferred so React StrictMode's simulated
-  // unmount (which remounts at once) doesn't end it too.
-  const mounted = useRef(false);
+  // Leaving the support routes (or moving to another business) ends support mode for the business we
+  // left. Deferred so React StrictMode's simulated unmount, which remounts at once, doesn't end it too.
+  const activeTenant = useRef<string | null>(null);
   useEffect(() => {
-    mounted.current = true;
+    activeTenant.current = tenantId;
     return () => {
-      mounted.current = false;
+      activeTenant.current = null;
       setTimeout(() => {
-        if (mounted.current) return;
-        useSupportModeStore.getState().exit();
-        dropTenantData();
+        if (activeTenant.current === tenantId) return; // remounted for the same business
+        queryClient.removeQueries({ queryKey: qk.tenant(tenantId) });
+        const store = useSupportModeStore.getState();
+        if (store.tenantId === tenantId) store.exit();
       }, 0);
     };
-  }, [dropTenantData]);
+  }, [queryClient, tenantId]);
 
   const status = business.data?.status;
   const base = `/businesses/${tenantId}/support`;

@@ -105,7 +105,7 @@ function SettingsForm({ profile }: { profile: TenantProfileDto }) {
         return write.refreshAfterSuspend();
       }
       const unplaced = applyServerErrors(
-        setError as never,
+        setError,
         error.fieldErrors,
         error.formErrors,
         Object.keys(values),

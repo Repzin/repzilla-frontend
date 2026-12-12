@@ -113,7 +113,7 @@ function GymForm({
       return setLeftover(['This business is suspended. Changes are turned off.']);
     }
     const unplaced = applyServerErrors(
-      setError as never,
+      setError,
       error.fieldErrors,
       error.formErrors,
       Object.keys(values),

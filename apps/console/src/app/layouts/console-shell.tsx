@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, useEffect } from 'react';
 import { Building2, Home, PanelLeft, ShieldUser } from 'lucide-react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { endSession, useAuth, useConsoleSession } from '@repzin/auth';
 import {
   AccountMenu,
   AppHeader,
+  LazyBoundary,
   Dock,
   DockItem,
   IconButton,
@@ -16,7 +17,8 @@ import { startIdleWatch } from '../idle';
 import { useIdleStore } from '../stores/idle.store';
 import { useShellStore } from '../stores/shell.store';
 
-const IdleWarningDialog = lazy(() => import('./idle-warning-dialog'));
+const loadIdleWarning = () => import('./idle-warning-dialog');
+const IdleWarningDialog = lazy(loadIdleWarning);
 
 const ITEMS = [
   { to: '/', label: 'Home', icon: <Home />, end: true },
@@ -32,7 +34,11 @@ export function ConsoleShell() {
   const setCollapsed = useShellStore((s) => s.setSidebarCollapsed);
   const warningOpen = useIdleStore((s) => s.warningOpen);
 
-  useEffect(() => startIdleWatch(env.VITE_IDLE_MINUTES), []);
+  useEffect(() => {
+    // Fetch the warning dialog now, so a flaky network later can't stop the warning from appearing.
+    void loadIdleWarning().catch(() => undefined);
+    return startIdleWatch(env.VITE_IDLE_MINUTES);
+  }, []);
 
   const name = session.kind === 'operator' ? session.operator.name : (user?.email ?? 'Operator');
   const isActive = (to: string, end: boolean) => (end ? pathname === to : pathname.startsWith(to));
@@ -102,9 +108,9 @@ export function ConsoleShell() {
       </div>
 
       {warningOpen ? (
-        <Suspense fallback={null}>
+        <LazyBoundary fallback={null}>
           <IdleWarningDialog />
-        </Suspense>
+        </LazyBoundary>
       ) : null}
     </div>
   );

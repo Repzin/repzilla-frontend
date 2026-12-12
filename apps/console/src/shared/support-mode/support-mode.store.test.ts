@@ -6,7 +6,7 @@ describe('support mode store', () => {
 
   it('starts empty and sends no reason', () => {
     expect(useSupportModeStore.getState().tenantId).toBeNull();
-    expect(getSupportReason()).toBeNull();
+    expect(getSupportReason('t1')).toBeNull();
   });
 
   it('enter stores the business and the reason', () => {
@@ -15,15 +15,20 @@ describe('support mode store', () => {
       tenantId: 't1',
       reason: 'Fixing hours',
     });
-    expect(getSupportReason()).toBe('Fixing hours');
+    expect(getSupportReason('t1')).toBe('Fixing hours');
+  });
+
+  it('never offers the reason for a different business', () => {
+    useSupportModeStore.getState().enter('t1', 'Fixing hours');
+    expect(getSupportReason('t2')).toBeNull();
   });
 
   it('changeReason only applies while in support mode', () => {
     useSupportModeStore.getState().changeReason('ignored');
-    expect(getSupportReason()).toBeNull();
+    expect(getSupportReason('t1')).toBeNull();
     useSupportModeStore.getState().enter('t1', 'a');
     useSupportModeStore.getState().changeReason('b');
-    expect(getSupportReason()).toBe('b');
+    expect(getSupportReason('t1')).toBe('b');
   });
 
   it('exit is idempotent and clears everything', () => {
@@ -36,6 +41,6 @@ describe('support mode store', () => {
   it('resets on sign-out', () => {
     useSupportModeStore.getState().enter('t1', 'a');
     useSupportModeStore.reset();
-    expect(getSupportReason()).toBeNull();
+    expect(getSupportReason('t1')).toBeNull();
   });
 });

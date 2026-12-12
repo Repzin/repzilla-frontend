@@ -19,5 +19,11 @@ export const useSupportModeStore = createStore(
   }),
 );
 
-/** Read by the API client on writes (`X-Support-Reason`). Null outside support mode. */
-export const getSupportReason = (): string | null => useSupportModeStore.getState().reason;
+/**
+ * Read by the API client on writes (`X-Support-Reason`). Null outside support mode, and null for any
+ * business other than the one support mode was opened for.
+ */
+export const getSupportReason = (tenantId: string): string | null => {
+  const { tenantId: active, reason } = useSupportModeStore.getState();
+  return active === tenantId ? reason : null;
+};

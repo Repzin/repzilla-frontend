@@ -1,5 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, type ReactNode } from 'react';
 import { Avatar } from './brand';
+import { LazyBoundary } from './lazy-boundary';
 
 export interface AccountMenuProps {
   /** The person's display name. */
@@ -18,7 +19,7 @@ const AccountMenuImpl = lazy(() => import('./account-menu-impl'));
 
 export function AccountMenu(props: AccountMenuProps) {
   return (
-    <Suspense
+    <LazyBoundary
       fallback={
         <span aria-hidden className="inline-flex size-11 items-center justify-center rounded-round">
           <Avatar name={props.name} />
@@ -26,6 +27,6 @@ export function AccountMenu(props: AccountMenuProps) {
       }
     >
       <AccountMenuImpl {...props} />
-    </Suspense>
+    </LazyBoundary>
   );
 }
