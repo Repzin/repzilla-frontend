@@ -39,7 +39,7 @@ export function Avatar({ name, className }: { name: string; className?: string |
       role="img"
       aria-label={name}
       className={cn(
-        'inline-flex size-10 shrink-0 items-center justify-center rounded-round bg-accent-soft text-sm font-bold text-ink',
+        'inline-flex size-10 shrink-0 items-center justify-center rounded-round bg-accent-soft text-sm font-bold text-ink shadow-[inset_0_0_0_1px_var(--button-tonal-border)]',
         className,
       )}
     >
