@@ -14,14 +14,20 @@ import {
   Skeleton,
   StatusBadge,
 } from '@repzin/ui';
+import { useOperatorNames } from '../../shared/operator-names';
 import { usePlatformTenant, type LifecycleAction } from './api';
 import { LifecycleDialog } from './lifecycle-dialogs';
 import { actionsFor, isReadyToActivate } from './readiness';
 import { TenantStatusBadge } from './status-badge';
 import { originLabel } from './status';
 
-const ACTOR: Record<string, string> = { platform: 'Repzin support', employee: 'Owner/staff' };
-const actor = (kind: string) => ACTOR[kind] ?? (kind === 'system' ? 'System' : 'System');
+/** Matches the API's `AuditActorKind` strings (`employee`, `platform_operator`, `system`). */
+const ACTOR: Record<string, string> = {
+  platform_operator: 'Repzin operator',
+  employee: 'Owner/staff',
+  system: 'System',
+};
+const actor = (kind: string) => ACTOR[kind] ?? 'System';
 const phone = (p: string | null) => (p ? formatPhone(p) : '—');
 const date = (d: string | null) => (d ? formatDate(asInstant(d)) : '—');
 
@@ -81,6 +87,10 @@ function Detail({
   refetch: () => void;
 }) {
   const [now] = useState(() => new Date());
+  // One list request (not one per event), and only when an event was done by an operator.
+  const operatorNames = useOperatorNames(
+    detail.recentAuditEvents.some((e) => e.actorPlatformOperatorId),
+  );
   const actions = actionsFor(detail.status);
   const provisioning = detail.status === 'provisioning';
   const readiness = provisioning ? isReadyToActivate(detail.owners, now) : null;
@@ -220,7 +230,10 @@ function Detail({
             <li key={e.id} className="text-sm">
               <span className="font-medium">{e.action}</span> · {e.entityType} ·{' '}
               {formatDateTime(asInstant(e.occurredAt))} · {actor(e.actorKind)}
-              {/* TODO(B-16): the API gives no actor names. */}
+              {e.actorPlatformOperatorId && operatorNames.get(e.actorPlatformOperatorId)
+                ? ` (${operatorNames.get(e.actorPlatformOperatorId)})`
+                : ''}
+              {/* TODO(B-16): ask the API for `actorName` on audit events to drop the operators lookup. */}
             </li>
           ))}
         </ul>

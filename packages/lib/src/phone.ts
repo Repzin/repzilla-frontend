@@ -13,10 +13,14 @@ export function lkLocalToE164(local: string): string | null {
   return `${LK_PREFIX}${digits}`;
 }
 
+/**
+ * The nine national digits, without the trunk `0`. Form phone fields already show a fixed `+94`
+ * prefix, so `0` would read as `+94 0…`. `lkLocalToE164` still accepts a leading `0` when typed.
+ */
 export function e164ToLkLocal(e164: string): string {
   const match = E164_LK_RE.exec(e164.trim());
   if (!match) return e164;
-  return `0${match[1]}`;
+  return match[1] ?? e164;
 }
 
 export function formatPhone(e164: string): string {

@@ -235,6 +235,37 @@ describe('console', () => {
       }
     });
 
+    it('labels activity by the API actor kinds, not just "System"', async () => {
+      const event = (eventId: string, actorKind: string, operatorId: string | null = null) => ({
+        id: eventId,
+        action: `a.${eventId}`,
+        entityType: 'tenant',
+        entityId: id,
+        details: '{}',
+        actorKind,
+        actorEmployeeId: null,
+        actorPlatformOperatorId: operatorId,
+        occurredAt: '2026-12-12T05:36:00Z',
+      });
+      serve({
+        operators: [{ id: ME_ID, name: 'Me Operator', email: null, status: 'active' }],
+        detail: buildPlatformTenantDetail({
+          recentAuditEvents: [
+            event('op', 'platform_operator', ME_ID),
+            event('emp', 'employee'),
+            event('sys', 'system'),
+          ],
+        }),
+      });
+      renderAt(`/businesses/${id}`);
+      // The label sits in the <li>; the matched text is only the action <span> inside it.
+      const row = (name: RegExp) => screen.getByText(name).closest('li');
+      await screen.findByText(/a\.op/);
+      await waitFor(() => expect(row(/a\.op/)).toHaveTextContent('Repzin operator (Me Operator)'));
+      expect(row(/a\.emp/)).toHaveTextContent('Owner/staff');
+      expect(row(/a\.sys/)).toHaveTextContent('System');
+    });
+
     it('disables Activate when every owner invitation expired', async () => {
       serve({
         detail: buildPlatformTenantDetail({
@@ -332,6 +363,13 @@ describe('console', () => {
 
   describe('edit application', () => {
     const id = '00000000-0000-4000-8000-000000000001';
+
+    it('prefills the phone without a trunk 0 (the field shows a fixed +94)', async () => {
+      serve({ detail: buildPlatformTenantDetail({ contactPhone: '+94764335496' }) });
+      renderAt(`/businesses/${id}/edit`);
+      const field = await screen.findByLabelText('Business phone (optional)');
+      expect(field).toHaveValue('764335496');
+    });
 
     it('sends the full body and opens the conflict dialog; Use mine resubmits with the new version', async () => {
       const bodies: Array<Record<string, unknown>> = [];

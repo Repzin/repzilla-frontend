@@ -126,7 +126,6 @@ export function LifecycleDialog({
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           error={reasonError ?? undefined}
-          hint={`${reason.length}/500`}
         />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="tonal" disabled={mutation.isPending} onClick={() => onOpenChange(false)}>

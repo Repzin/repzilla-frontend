@@ -17,7 +17,7 @@ describe('phone utilities', () => {
     const e164 = lkLocalToE164('077 123 4567');
     expect(e164).toBe('+94771234567');
     const local = e164ToLkLocal(e164!);
-    expect(local).toBe('0771234567');
+    expect(local).toBe('771234567'); // no trunk 0: the field shows a fixed +94 prefix
     expect(lkLocalToE164(local)).toBe(e164);
     expect(formatPhone(e164!)).toBe('+94 77 123 4567');
   });

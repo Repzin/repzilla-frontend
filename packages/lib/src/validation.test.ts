@@ -14,6 +14,33 @@ import {
   tenantCode,
 } from './validation';
 
+describe('validation messages', () => {
+  const messageOf = (
+    schema: { safeParse: (v: unknown) => { error?: { issues: { message: string }[] } } },
+    v: string,
+  ) => schema.safeParse(v).error?.issues[0]?.message;
+
+  it('gives every failure a user-facing message, never a zod default', () => {
+    const failures: [Parameters<typeof messageOf>[0], string][] = [
+      [personName, ''],
+      [businessName, ''],
+      [tenantCode, 'ab'],
+      [tenantCode, 'Bad_Code'],
+      [gymCode, 'a'],
+      [phone, 'abc'],
+      [email, 'nope'],
+      [reason, ''],
+      [supportReason, '😀'],
+    ];
+    for (const [schema, value] of failures) {
+      const message = messageOf(schema, value);
+      expect(message, `${value}`).toBeTruthy();
+      expect(message).not.toMatch(/^(Too small|Too big|Invalid (string|input|email))/);
+    }
+    expect(messageOf(personName, '')).toBe('Enter a name');
+  });
+});
+
 describe('validation primitives', () => {
   it('validates codes, names, email, phone, address, reason, money', () => {
     expect(tenantCode.parse('kandy-gym')).toBe('kandy-gym');
