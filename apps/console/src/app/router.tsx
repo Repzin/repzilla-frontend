@@ -5,6 +5,7 @@ import { CreateBusinessPage } from '../features/businesses/create-page';
 import { EditApplicationPage } from '../features/businesses/edit-page';
 import { OperatorsPage } from '../features/operators/operators-page';
 import { AcceptInvitePage } from '../features/operators/accept-invite-page';
+import { supportRoutes } from '../features/support-mode/support-routes';
 import { RequireAuth } from './guards/require-auth';
 import { RequireOperator } from './guards/require-operator';
 import { RequireVerified } from './guards/require-verified';
@@ -47,6 +48,7 @@ export const consoleRoutes: RouteObject[] = [
                       { path: 'businesses/:tenantId', element: <BusinessDetailPage /> },
                       { path: 'businesses/:tenantId/edit', element: <EditApplicationPage /> },
                       { path: 'operators', element: <OperatorsPage /> },
+                      supportRoutes,
                     ],
                   },
                 ],

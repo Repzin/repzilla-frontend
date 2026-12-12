@@ -11,6 +11,7 @@ const DEPS = {
   ui: ['lib'],
   auth: ['api', 'lib'],
   'test-utils': ['api', 'auth', 'ui', 'lib'],
+  'business-admin': ['api', 'auth', 'ui', 'lib'],
 };
 const APPS = ['portal', 'console'];
 const IMPORT_RE =

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { isApiError, type PlatformTenantDetailDto } from '@repzin/api';
 import { asInstant, formatDate, formatDateTime, formatLkr, formatPhone } from '@repzin/lib';
 import {
@@ -15,6 +15,8 @@ import {
   StatusBadge,
 } from '@repzin/ui';
 import { useOperatorNames } from '../../shared/operator-names';
+import { useSupportModeStore } from '../../shared/support-mode/support-mode.store';
+import { SupportReasonDialog } from '../../shared/support-mode/support-reason-dialog';
 import { usePlatformTenant, type LifecycleAction } from './api';
 import { LifecycleDialog } from './lifecycle-dialogs';
 import { actionsFor, isReadyToActivate } from './readiness';
@@ -87,6 +89,13 @@ function Detail({
   refetch: () => void;
 }) {
   const [now] = useState(() => new Date());
+  const navigate = useNavigate();
+  const location = useLocation();
+  // A redirect from a support route (reload, pasted link) arrives asking for the reason dialog.
+  const [supportOpen, setSupportOpen] = useState(
+    () => (location.state as { openSupport?: boolean } | null)?.openSupport === true,
+  );
+  const canSupport = detail.status === 'active' || detail.status === 'suspended';
   // One list request (not one per event), and only when an event was done by an operator.
   const operatorNames = useOperatorNames(
     detail.recentAuditEvents.some((e) => e.actorPlatformOperatorId),
@@ -106,6 +115,11 @@ function Detail({
         actions={
           <>
             <TenantStatusBadge status={detail.status} />
+            {canSupport ? (
+              <Button variant="tonal" onClick={() => setSupportOpen(true)}>
+                Open in support mode
+              </Button>
+            ) : null}
             {actions.includes('activate') ? (
               <Button
                 variant="accent"
@@ -254,6 +268,18 @@ function Detail({
           }}
         />
       ))}
+
+      <SupportReasonDialog
+        open={supportOpen}
+        onOpenChange={setSupportOpen}
+        businessName={detail.name}
+        suspended={detail.status === 'suspended'}
+        onConfirm={(reason) => {
+          useSupportModeStore.getState().enter(detail.id, reason);
+          setSupportOpen(false);
+          void navigate(`/businesses/${detail.id}/support/branches`);
+        }}
+      />
     </div>
   );
 }

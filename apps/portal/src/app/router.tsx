@@ -1,4 +1,5 @@
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
+import { BranchesPage, SettingsPage, StaffListPage } from '@repzin/business-admin';
 import { devRoutes } from '../dev/dev-routes';
 import { OnboardingGuard } from '../features/onboarding/onboarding-guard';
 import { StatusPage } from '../features/onboarding/status-page';
@@ -8,7 +9,6 @@ import { BusinessPickerPage } from './pages/business-picker-page';
 import { CallbackPage } from './pages/callback-page';
 import { LoginPage } from './pages/login-page';
 import { NotFoundPage } from './pages/not-found-page';
-import { PlaceholderPage } from './pages/placeholder-page';
 import { RouteErrorPage } from './pages/route-error-page';
 import { SessionRedirect } from './pages/session-redirect';
 import { SignInPage } from './pages/sign-in-page';
@@ -18,11 +18,9 @@ import { RequireAuth } from './guards/require-auth';
 import { RequirePermission } from './guards/require-permission';
 import { RequireTenant } from './guards/require-tenant';
 import { RequireVerified } from './guards/require-verified';
+import { BusinessAdminLayout } from './layouts/business-admin-layout';
 import { OwnerShell } from './layouts/owner-shell';
-
-const placeholder = (title: string, phase: number) => (
-  <PlaceholderPage title={title} phase={phase} />
-);
+import { StaffMemberRoute } from './pages/staff-member-route';
 
 // Phase 6 pages sit under RequirePermission (owner-only in v1).
 const adminRoutes = (
@@ -66,17 +64,21 @@ export const portalRoutes: RouteObject[] = [
                     element: <OwnerShell />,
                     children: [
                       { index: true, element: <TenantHomePage /> },
-                      adminRoutes('tenant.settings.manage', [
-                        { path: 'settings', element: placeholder('Settings', 6) },
-                      ]),
-                      adminRoutes('gyms.manage', [
-                        { path: 'branches', element: placeholder('Branches', 6) },
-                        { path: 'branches/:gymCode', element: placeholder('Branch', 6) },
-                      ]),
-                      adminRoutes('staff.manage', [
-                        { path: 'staff', element: placeholder('Staff', 6) },
-                        { path: 'staff/:employeeId', element: placeholder('Employee', 6) },
-                      ]),
+                      {
+                        element: <BusinessAdminLayout />,
+                        children: [
+                          adminRoutes('tenant.settings.manage', [
+                            { path: 'settings', element: <SettingsPage /> },
+                          ]),
+                          adminRoutes('gyms.manage', [
+                            { path: 'branches', element: <BranchesPage /> },
+                          ]),
+                          adminRoutes('staff.manage', [
+                            { path: 'staff', element: <StaffListPage /> },
+                            { path: 'staff/:employeeId', element: <StaffMemberRoute /> },
+                          ]),
+                        ],
+                      },
                     ],
                   },
                 ],

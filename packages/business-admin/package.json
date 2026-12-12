@@ -1,0 +1,29 @@
+{
+  "name": "@repzin/business-admin",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.13",
+    "@repzin/api": "*",
+    "@repzin/lib": "*",
+    "@repzin/ui": "*",
+    "@tanstack/react-query": "^5.108.6",
+    "lucide-react": "^1.61.0",
+    "react-hook-form": "^7.93.0",
+    "react-router": "^8.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@repzin/test-utils": "*",
+    "@types/react": "^19.3.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  }
+}
