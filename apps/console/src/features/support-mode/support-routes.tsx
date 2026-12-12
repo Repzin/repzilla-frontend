@@ -16,6 +16,10 @@ export const supportRoutes: RouteObject = {
           ...lazyPage(() => import('@repzin/business-admin/screens').then((m) => m.BranchesPage)),
         },
         {
+          path: 'branches/:gymId',
+          ...lazyPage(() => import('@repzin/business-admin/screens').then((m) => m.BranchPage)),
+        },
+        {
           path: 'staff',
           ...lazyPage(() => import('@repzin/business-admin/screens').then((m) => m.StaffListPage)),
         },

@@ -11,7 +11,7 @@ export type BusinessAdminContextValue = {
   /** The signed-in employee id in the portal (to block self-edits); null in support mode. */
   selfEmployeeId: string | null;
   /** A link inside the current app, e.g. `path('branches')` or `path('staff/<id>')`. */
-  path: (sub: AdminSection | `staff/${string}`) => string;
+  path: (sub: AdminSection | `staff/${string}` | `branches/${string}`) => string;
   /**
    * Console support mode only: ask for a new support reason after the server rejected the
    * current one. Resolves true when the person confirmed, so the caller can retry once.

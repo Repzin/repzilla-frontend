@@ -231,9 +231,11 @@ const comp = [
   ['button-secondary-label', v('ink')],
   ['button-secondary-bg-hover', v('surface-2')],
   ['button-secondary-border-hover', v('ink')],
-  ['button-tonal-bg', v('surface-2')],
+  // Light surfaces are almost one shade, so Day gets a clearer fill plus a hairline.
+  ['button-tonal-bg', v('surface-2'), undefined, '#e7e9e1'],
+  ['button-tonal-border', 'transparent', undefined, '#c4c9b8'],
   ['button-tonal-label', v('ink')],
-  ['button-tonal-bg-hover', v('surface-3')],
+  ['button-tonal-bg-hover', v('surface-3'), undefined, '#dadecf'],
   ['button-tonal-accent-border', v('accent-line')],
   ['button-tonal-accent-bg-hover', v('accent-soft')],
   ['button-accent-bg', v('accent')],

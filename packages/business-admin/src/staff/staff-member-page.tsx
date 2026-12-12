@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { UserX } from 'lucide-react';
-import { Link } from 'react-router';
 import { formatPhone } from '@repzin/lib';
 import {
   asEmployeeStatus,
@@ -31,7 +30,7 @@ import { AccessEditor } from './access-editor';
 import { statusInfo } from './employee-info';
 
 export function StaffMemberPage({ employeeId }: { employeeId: string }) {
-  const { tenantId, path } = useBusinessAdmin();
+  const { tenantId } = useBusinessAdmin();
   const query = useEmployee(tenantId, employeeId);
 
   if (query.isError) {
@@ -41,11 +40,6 @@ export function StaffMemberPage({ employeeId }: { employeeId: string }) {
         icon={<UserX />}
         title="We couldn't find this person"
         description="They may have been removed, or belong to another business."
-        action={
-          <Button variant="tonal" asChild>
-            <Link to={path('staff')}>Back to staff</Link>
-          </Button>
-        }
       />
     ) : (
       <ErrorState
@@ -62,7 +56,7 @@ export function StaffMemberPage({ employeeId }: { employeeId: string }) {
 type Pending = 'disable' | 'revoke-invite' | null;
 
 function Member({ employee }: { employee: EmployeeListItemDto }) {
-  const { tenantId, selfEmployeeId, canWrite, path } = useBusinessAdmin();
+  const { tenantId, selfEmployeeId, canWrite } = useBusinessAdmin();
   const gyms = useGyms(tenantId);
   const write = useAdminWrite();
   const act = useEmployeeAction(tenantId, employee.id);
@@ -113,12 +107,13 @@ function Member({ employee }: { employee: EmployeeListItemDto }) {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={employee.name}
-        eyebrow={employee.isOwner ? 'Owner' : 'Staff'}
-        actions={<StatusBadge tone={info.tone}>{info.label}</StatusBadge>}
+        eyebrow={employee.isOwner ? 'Owner' : 'Team member'}
+        actions={
+          <StatusBadge tone={info.tone} size="lg">
+            {info.label}
+          </StatusBadge>
+        }
       />
-      <Button variant="ghost" className="self-start" asChild>
-        <Link to={path('staff')}>← All staff</Link>
-      </Button>
 
       <dl className="grid max-w-xl gap-1 text-sm">
         <div className="flex gap-3">

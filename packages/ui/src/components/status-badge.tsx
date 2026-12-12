@@ -16,16 +16,25 @@ const TONES: Record<StatusTone, { icon: ReactNode; label: string; className: str
 const badge =
   'inline-flex h-6 items-center gap-1 rounded-(--badge-radius) px-2 text-xs font-semibold tracking-[0.01em] whitespace-nowrap [&_svg]:size-3.5';
 
-/** Icon + word + colour: status is never colour-only. */
+/** Icon + word + colour: status is never colour-only. `lg` sits beside buttons in a page header. */
 export function StatusBadge({
   tone,
   children,
   className,
+  size = 'md',
   ...rest
-}: ComponentProps<'span'> & { tone: StatusTone }) {
+}: ComponentProps<'span'> & { tone: StatusTone; size?: 'md' | 'lg' }) {
   const t = TONES[tone];
   return (
-    <span {...rest} className={cn(badge, t.className, className)}>
+    <span
+      {...rest}
+      className={cn(
+        badge,
+        size === 'lg' && 'h-8 gap-1.5 px-3 text-sm [&_svg]:size-4',
+        t.className,
+        className,
+      )}
+    >
       <span aria-hidden className="inline-flex">
         {t.icon}
       </span>

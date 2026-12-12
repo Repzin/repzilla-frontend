@@ -18,6 +18,7 @@ import { useOperatorNames } from '../../shared/operator-names';
 import { useSupportModeStore } from '../../shared/support-mode/support-mode.store';
 import { SupportReasonDialog } from '../../shared/support-mode/support-reason-dialog';
 import { usePlatformTenant, type LifecycleAction } from './api';
+import { describeAudit } from './audit';
 import { LifecycleDialog } from './lifecycle-dialogs';
 import { actionsFor, isReadyToActivate } from './readiness';
 import { TenantStatusBadge } from './status-badge';
@@ -50,9 +51,6 @@ export function BusinessDetailPage() {
           }
           {...(missing ? {} : { onRetry: () => void query.refetch() })}
         />
-        <Button variant="tonal" asChild>
-          <Link to="/businesses">Back to businesses</Link>
-        </Button>
       </div>
     );
   }
@@ -114,14 +112,15 @@ function Detail({
         dim={detail.tenantCode}
         actions={
           <>
-            <TenantStatusBadge status={detail.status} />
+            <TenantStatusBadge status={detail.status} size="lg" />
             {canSupport ? (
-              <Button variant="tonal" onClick={() => setSupportOpen(true)}>
+              <Button size="sm" variant="tonal" onClick={() => setSupportOpen(true)}>
                 Open in support mode
               </Button>
             ) : null}
             {actions.includes('activate') ? (
               <Button
+                size="sm"
                 variant="accent"
                 disabled={notReady || refreshing}
                 aria-describedby={notReady ? reasonId : undefined}
@@ -132,6 +131,7 @@ function Detail({
             ) : null}
             {actions.includes('reject') ? (
               <Button
+                size="sm"
                 variant="dangerTonal"
                 disabled={refreshing}
                 onClick={() => setDialog('reject')}
@@ -140,12 +140,13 @@ function Detail({
               </Button>
             ) : null}
             {actions.includes('edit') ? (
-              <Button variant="tonal" asChild>
+              <Button size="sm" variant="tonal" asChild>
                 <Link to={`/businesses/${detail.id}/edit`}>Edit application</Link>
               </Button>
             ) : null}
             {actions.includes('suspend') ? (
               <Button
+                size="sm"
                 variant="dangerTonal"
                 disabled={refreshing}
                 onClick={() => setDialog('suspend')}
@@ -154,7 +155,7 @@ function Detail({
               </Button>
             ) : null}
             {actions.includes('restore') ? (
-              <Button disabled={refreshing} onClick={() => setDialog('restore')}>
+              <Button size="sm" disabled={refreshing} onClick={() => setDialog('restore')}>
                 Restore
               </Button>
             ) : null}
@@ -239,17 +240,28 @@ function Detail({
 
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Activity</h2>
-        <ul className="flex flex-col gap-2">
-          {detail.recentAuditEvents.map((e) => (
-            <li key={e.id} className="text-sm">
-              <span className="font-medium">{e.action}</span> · {e.entityType} ·{' '}
-              {formatDateTime(asInstant(e.occurredAt))} · {actor(e.actorKind)}
-              {e.actorPlatformOperatorId && operatorNames.get(e.actorPlatformOperatorId)
-                ? ` (${operatorNames.get(e.actorPlatformOperatorId)})`
-                : ''}
-              {/* TODO(B-16): ask the API for `actorName` on audit events to drop the operators lookup. */}
-            </li>
-          ))}
+        <ul className="flex flex-col divide-y divide-line">
+          {detail.recentAuditEvents.map((e) => {
+            const { label, tone } = describeAudit(e.action);
+            const operator = e.actorPlatformOperatorId
+              ? operatorNames.get(e.actorPlatformOperatorId)
+              : undefined;
+            return (
+              <li
+                key={e.id}
+                className="flex flex-col gap-1 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+              >
+                <StatusBadge tone={tone} className="w-fit">
+                  {label}
+                </StatusBadge>
+                <span className="text-sm text-muted">
+                  {formatDateTime(asInstant(e.occurredAt))} · {actor(e.actorKind)}
+                  {operator ? ` (${operator})` : ''}
+                </span>
+                {/* TODO(B-16): ask the API for `actorName` on audit events to drop the operators lookup. */}
+              </li>
+            );
+          })}
         </ul>
         {/* TODO(B-17): no paging for events yet. */}
         <p className="text-xs text-muted">Showing the latest 50 events.</p>

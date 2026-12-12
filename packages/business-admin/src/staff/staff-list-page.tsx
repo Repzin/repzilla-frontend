@@ -23,6 +23,7 @@ import {
   Tr,
   UnderlineTabs,
   useIsDesktop,
+  VisuallyHidden,
 } from '@repzin/ui';
 import { useBusinessAdmin } from '../context';
 import { roleSummary, statusInfo } from './employee-info';
@@ -211,6 +212,9 @@ export function StaffListPage() {
               <Th>Phone</Th>
               <Th>Role</Th>
               <Th>Status</Th>
+              <Th>
+                <VisuallyHidden>Manage</VisuallyHidden>
+              </Th>
             </Tr>
           </THead>
           <TBody>
@@ -222,6 +226,13 @@ export function StaffListPage() {
                 <Td>{roleSummary(e)}</Td>
                 <Td>
                   <Row e={e} />
+                </Td>
+                <Td className="text-right">
+                  <Button size="sm" variant="tonal" asChild>
+                    <Link to={personPath(e.id)} aria-label={`Manage ${e.name}`}>
+                      Manage
+                    </Link>
+                  </Button>
                 </Td>
               </Tr>
             ))}

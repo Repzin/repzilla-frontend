@@ -1,9 +1,10 @@
 import { Building2, Home, PanelLeft, Settings, Users } from 'lucide-react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { can, endSession, useAuth, usePortalSession } from '@repzin/auth';
 import {
   AccountMenu,
   AppHeader,
+  BackLink,
   Dock,
   DockItem,
   IconButton,
@@ -12,6 +13,7 @@ import {
   SidebarItem,
 } from '@repzin/ui';
 import { useCurrentTenant } from '../guards/tenant-context';
+import { parentPath } from '../parent-path';
 import { useShellStore } from '../stores/shell.store';
 
 function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string {
@@ -55,6 +57,7 @@ export function OwnerShell() {
       show: can(tenant, 'tenant.settings.manage'),
     },
   ].filter((i) => i.show);
+  const back = parentPath(pathname);
   const isActive = (to: string, end: boolean) => (end ? pathname === to : pathname.startsWith(to));
   const tenants =
     session.kind === 'member'
@@ -83,10 +86,10 @@ export function OwnerShell() {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 p-4 md:px-8">
+        <div className="flex items-center gap-3 border-b border-line px-4 py-2 md:px-8">
           <IconButton
             label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
-            className="max-md:hidden"
+            className="size-9 max-md:hidden [&_svg]:size-[18px]"
             onClick={() => setCollapsed(!collapsed)}
           >
             <PanelLeft />
@@ -126,7 +129,14 @@ export function OwnerShell() {
             }
           />
         </div>
-        <main className="flex-1 px-4 pb-28 md:px-8 md:pb-8">
+        <main
+          className={`flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
+        >
+          {back ? (
+            <div className="mb-2">
+              <BackLink label={back.label} link={<Link to={back.to} />} />
+            </div>
+          ) : null}
           <Outlet />
         </main>
       </div>

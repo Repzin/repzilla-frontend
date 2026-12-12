@@ -130,12 +130,11 @@ describe('console support mode', () => {
     expect(router.state.location.pathname).toBe(`/businesses/${TENANT}/support/branches`);
     expect(screen.getByText('Fixing branch hours')).toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: 'Edit Kandy City' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Edit branch' });
-    const name = within(dialog).getByLabelText('Branch name');
+    await user.click((await screen.findAllByRole('link', { name: 'Manage Kandy City' }))[0]!);
+    const name = await screen.findByLabelText('Branch name');
     await user.clear(name);
     await user.type(name, 'Kandy Central');
-    await user.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(seen.some((r) => r.method === 'PATCH')).toBe(true));
     expect(seen.filter((r) => r.method === 'GET').every((r) => r.reason === null)).toBe(true);

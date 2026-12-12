@@ -62,15 +62,16 @@ export function AppHeader({
   className?: string | undefined;
 }) {
   return (
-    <header className={cn('flex items-center gap-3', className)}>
-      <Avatar name={name} />
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-        <span className="max-w-full truncate text-xl leading-[1.1] font-bold tracking-[-0.01em]">
-          {name}
-        </span>
-        {role ? <RoleChip kind={roleKind}>{role}</RoleChip> : null}
-      </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+    <header className={cn('flex items-center gap-2.5', className)}>
+      <span className="min-w-0 truncate text-[15px] leading-tight font-semibold tracking-[-0.005em]">
+        {name}
+      </span>
+      {role ? (
+        <RoleChip kind={roleKind} className="shrink-0 max-[380px]:hidden">
+          {role}
+        </RoleChip>
+      ) : null}
+      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

@@ -21,8 +21,8 @@ export function AccountMenu(props: AccountMenuProps) {
   return (
     <LazyBoundary
       fallback={
-        <span aria-hidden className="inline-flex size-11 items-center justify-center rounded-round">
-          <Avatar name={props.name} />
+        <span aria-hidden className="inline-flex size-10 items-center justify-center rounded-round">
+          <Avatar name={props.name} className="size-8 text-xs" />
         </span>
       }
     >

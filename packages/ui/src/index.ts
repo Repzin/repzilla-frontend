@@ -36,6 +36,7 @@ export { Banner, type BannerProps, type BannerTone } from './components/banner';
 export { Toaster } from './components/toaster';
 export { EmptyState, ErrorState, Skeleton } from './components/states';
 export { PageHeader } from './components/page-header';
+export { BackLink } from './components/back-link';
 export { Hero } from './components/hero';
 export { StatTile, MiniStat, ProgressBar, type StatTone } from './components/stat';
 export { UnderlineTabs, type TabItem } from './components/tabs';

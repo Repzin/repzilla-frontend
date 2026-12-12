@@ -16,9 +16,9 @@ export default function AccountMenuImpl({
     <Menu.Root>
       <Menu.Trigger
         aria-label={triggerLabel}
-        className="inline-flex size-11 items-center justify-center rounded-round transition-transform active:scale-95"
+        className="inline-flex size-10 items-center justify-center rounded-round transition-transform active:scale-95"
       >
-        <Avatar name={name} />
+        <Avatar name={name} className="size-8 text-xs" />
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content

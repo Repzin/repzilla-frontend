@@ -107,6 +107,12 @@ export const portalRoutes: RouteObject[] = [
                                 ),
                               ),
                             },
+                            {
+                              path: 'branches/:gymId',
+                              ...lazyPage(() =>
+                                import('@repzin/business-admin/screens').then((m) => m.BranchPage),
+                              ),
+                            },
                           ]),
                           adminRoutes('staff.manage', [
                             {

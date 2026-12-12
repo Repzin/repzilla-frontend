@@ -20,9 +20,7 @@ import {
   Tr,
 } from '@repzin/ui';
 import { useBusinessAdmin } from '../context';
-import { GymModal } from './gym-modal';
-
-type Dialog = { kind: 'add' } | { kind: 'edit'; gymId: string } | null;
+import { AddBranchModal } from './add-branch-modal';
 
 const StatusPill = ({ gym }: { gym: GymDto }) =>
   gym.status === 'active' ? (
@@ -34,7 +32,7 @@ const StatusPill = ({ gym }: { gym: GymDto }) =>
 export function BranchesPage() {
   const { tenantId, path, canWrite } = useBusinessAdmin();
   const query = useGyms(tenantId);
-  const [dialog, setDialog] = useState<Dialog>(null);
+  const [adding, setAdding] = useState(false);
 
   if (query.isError) {
     return (
@@ -48,9 +46,6 @@ export function BranchesPage() {
   const gyms = query.data;
   if (!gyms) return <Skeleton className="h-64" />;
 
-  const activeCount = gyms.filter((g) => g.status === 'active').length;
-  // Always the latest copy from the list, so a refetch after a save never edits stale data.
-  const editing = dialog?.kind === 'edit' ? gyms.find((g) => g.id === dialog.gymId) : undefined;
   const phone = (g: GymDto) => (g.phoneNumber ? formatPhone(g.phoneNumber) : '—');
 
   return (
@@ -60,7 +55,7 @@ export function BranchesPage() {
         dim={`${gyms.length} ${gyms.length === 1 ? 'location' : 'locations'}.`}
         actions={
           canWrite ? (
-            <Button leadingIcon={<Plus />} onClick={() => setDialog({ kind: 'add' })}>
+            <Button leadingIcon={<Plus />} onClick={() => setAdding(true)}>
               Add branch
             </Button>
           ) : null
@@ -100,19 +95,14 @@ export function BranchesPage() {
                     <StatusPill gym={g} />
                   </Td>
                   <Td className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="ghost" size="sm" asChild>
-                        <Link to={`${path('staff')}?gymId=${g.id}`}>Staff</Link>
-                      </Button>
-                      <Button
-                        variant="tonal"
-                        size="sm"
-                        aria-label={`${canWrite ? 'Edit' : 'View'} ${g.gymName}`}
-                        onClick={() => setDialog({ kind: 'edit', gymId: g.id })}
+                    <Button variant="tonal" size="sm" asChild>
+                      <Link
+                        to={path(`branches/${g.id}`)}
+                        aria-label={`${canWrite ? 'Manage' : 'View'} ${g.gymName}`}
                       >
-                        {canWrite ? 'Edit' : 'View'}
-                      </Button>
-                    </div>
+                        {canWrite ? 'Manage' : 'View'}
+                      </Link>
+                    </Button>
                   </Td>
                 </Tr>
               ))}
@@ -126,24 +116,13 @@ export function BranchesPage() {
                 title={g.gymName}
                 subtitle={`${g.gymCode} · ${phone(g)}`}
                 trailing={<StatusPill gym={g} />}
-                onPress={() => setDialog({ kind: 'edit', gymId: g.id })}
+                link={<Link to={path(`branches/${g.id}`)} />}
               />
             ))}
           </ListGroup>
         </>
       )}
-
-      <GymModal
-        open={dialog?.kind === 'add'}
-        onOpenChange={(open) => !open && setDialog(null)}
-        activeCount={activeCount}
-      />
-      <GymModal
-        open={dialog?.kind === 'edit' && editing !== undefined}
-        onOpenChange={(open) => !open && setDialog(null)}
-        gym={editing}
-        activeCount={activeCount}
-      />
+      <AddBranchModal open={adding} onOpenChange={setAdding} />
     </div>
   );
 }

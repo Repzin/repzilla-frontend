@@ -7,7 +7,6 @@ import {
   gymsQuery,
   isApiError,
   useCreateGym,
-  useSetGymStatus,
   useUpdateGym,
   type GymDto,
 } from '@repzin/api';
@@ -15,9 +14,7 @@ import {
   Banner,
   Button,
   CodeField,
-  ConfirmDialog,
   ConflictDialog,
-  Modal,
   PhoneField,
   TextArea,
   TextField,
@@ -39,64 +36,39 @@ const LABELS: Array<[keyof GymFormValues, string]> = [
   ['phoneNumber', 'Branch phone'],
 ];
 
-/** Add a branch (no `gym`) or edit one. The modal is a sheet on phones. */
-export function GymModal({
-  open,
-  onOpenChange,
+/**
+ * The branch details form: add a branch (no `gym`) or edit one. After adding, `onCreated` runs;
+ * after editing, the person stays on the page. Mount it with `key={gym.version}` so it starts
+ * from the latest data after every save.
+ */
+export function GymForm({
   gym,
-  activeCount,
+  onCreated,
+  onCancel,
 }: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   gym?: GymDto | undefined;
-  /** Active branches in the business, for the "keep one active" guard. */
-  activeCount: number;
-}) {
-  const editing = gym !== undefined;
-  return (
-    <Modal
-      open={open}
-      onOpenChange={onOpenChange}
-      title={editing ? 'Edit branch' : 'Add branch'}
-      description={editing ? gym.gymName : 'Every business needs at least one branch.'}
-    >
-      {/* Mounted only while open, so the form starts from the latest data each time. */}
-      {open ? (
-        <GymForm gym={gym} activeCount={activeCount} onDone={() => onOpenChange(false)} />
-      ) : null}
-    </Modal>
-  );
-}
-
-function GymForm({
-  gym,
-  activeCount,
-  onDone,
-}: {
-  gym: GymDto | undefined;
-  activeCount: number;
-  onDone: () => void;
+  onCreated?: () => void;
+  /** Adding: closes the popup. Editing has no cancel; the page links back instead. */
+  onCancel?: () => void;
 }) {
   const { tenantId, path, canWrite } = useBusinessAdmin();
   const queryClient = useQueryClient();
   const write = useAdminWrite();
   const create = useCreateGym(tenantId);
   const patch = useUpdateGym(tenantId, gym?.id ?? '');
-  const setStatus = useSetGymStatus(tenantId, gym?.id ?? '');
   const form = useGymForm(gym ? 'edit' : 'create', gym ? gymToForm(gym) : EMPTY_GYM);
   const {
     register,
     setValue,
     setError,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = form;
   const [codeEdited, setCodeEdited] = useState(false);
   const [leftover, setLeftover] = useState<string[]>([]);
-  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
   const [conflict, setConflict] = useState<{ mine: GymFormValues; latest: GymDto } | null>(null);
 
-  const pending = create.isPending || patch.isPending || setStatus.isPending;
+  const pending = create.isPending || patch.isPending;
 
   const fail = (error: unknown, values: GymFormValues) => {
     if (!isApiError(error)) return setLeftover([errorMessage(error)]);
@@ -146,31 +118,14 @@ function GymForm({
       } else {
         await write.withSupportRetry(() => create.mutateAsync(toGymCreateBody(values)));
         write.saved('Branch added');
+        onCreated?.();
       }
-      onDone();
     } catch (error) {
       fail(error, values);
     }
   };
 
-  const changeStatus = async (action: 'activate' | 'deactivate') => {
-    if (!gym) return;
-    setLeftover([]);
-    try {
-      await write.withSupportRetry(() =>
-        setStatus.mutateAsync({ action, expectedVersion: gym.version }),
-      );
-      write.saved(action === 'activate' ? 'Branch activated' : 'Branch deactivated');
-      setConfirmDeactivate(false);
-      onDone();
-    } catch (error) {
-      setConfirmDeactivate(false);
-      fail(error, gymToForm(gym));
-    }
-  };
-
   const nameReg = register('gymName');
-  const lastActive = gym?.status === 'active' && activeCount <= 1;
 
   return (
     <form
@@ -187,6 +142,7 @@ function GymForm({
       ) : null}
       <TextField
         label="Branch name"
+        readOnly={!canWrite}
         error={errors.gymName?.message}
         {...nameReg}
         onChange={(e) => {
@@ -214,6 +170,7 @@ function GymForm({
       <TextArea
         label="Address (optional)"
         maxLength={500}
+        readOnly={!canWrite}
         error={errors.address?.message}
         {...register('address')}
       />
@@ -221,62 +178,28 @@ function GymForm({
         label="Branch phone (optional)"
         placeholder="77 123 4567"
         hint="Printed on member receipts"
+        readOnly={!canWrite}
         error={errors.phoneNumber?.message}
         {...register('phoneNumber')}
       />
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-col gap-2 sm:flex-row">
-          {gym && canWrite ? (
-            gym.status === 'active' ? (
-              <Button
-                variant="dangerTonal"
-                disabled={lastActive || pending}
-                onClick={() => setConfirmDeactivate(true)}
-              >
-                Deactivate
-              </Button>
-            ) : (
-              <Button
-                variant="tonal"
-                loading={setStatus.isPending}
-                onClick={() => void changeStatus('activate')}
-              >
-                Activate
-              </Button>
-            )
-          ) : null}
+      {canWrite ? (
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           {gym ? (
-            <Button variant="ghost" asChild>
-              <Link to={`${path('staff')}?gymId=${gym.id}`}>Staff at this branch</Link>
+            <Button variant="tonal" asChild>
+              <Link to={path('branches')}>Back to branches</Link>
             </Button>
-          ) : null}
-        </div>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row">
-          <Button variant="tonal" disabled={pending} onClick={onDone}>
-            Cancel
+          ) : (
+            <Button variant="tonal" disabled={pending} onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+          <Button type="submit" loading={pending} disabled={gym ? !isDirty && !pending : false}>
+            {gym ? 'Save changes' : 'Add branch'}
           </Button>
-          {canWrite ? (
-            <Button type="submit" loading={create.isPending || patch.isPending}>
-              {gym ? 'Save changes' : 'Add branch'}
-            </Button>
-          ) : null}
         </div>
-      </div>
-      {lastActive ? (
-        <p className="text-sm text-muted">A business needs at least one active branch.</p>
       ) : null}
 
-      <ConfirmDialog
-        open={confirmDeactivate}
-        onOpenChange={setConfirmDeactivate}
-        title={`Deactivate ${gym?.gymName ?? 'this branch'}?`}
-        description="New registrations, sales and check-ins at this branch stop. History stays."
-        confirmLabel="Deactivate"
-        tone="danger"
-        pending={setStatus.isPending}
-        onConfirm={() => void changeStatus('deactivate')}
-      />
       <ConflictDialog
         open={conflict !== null}
         onOpenChange={(next) => !next && setConflict(null)}

@@ -16,6 +16,7 @@ import {
 import { useToastStore } from '@repzin/ui';
 import { BusinessAdminContext, type BusinessAdminContextValue } from './context';
 import { BranchesPage } from './branches/branches-page';
+import { BranchPage } from './branches/branch-page';
 import { SettingsPage } from './settings/settings-page';
 import { StaffListPage } from './staff/staff-list-page';
 import { StaffMemberPage } from './staff/staff-member-page';
@@ -66,6 +67,8 @@ function renderScreen(
           </>
         ),
       },
+      { path: '/branches', element },
+      { path: '/branches/:gymId', element },
       { path: '/staff', element },
       { path: '/staff/:id', element },
       { path: '/away', element: <p>Away page</p> },
@@ -201,12 +204,34 @@ describe('BranchesPage', () => {
     });
   });
 
-  it('will not deactivate the only active branch', async () => {
+  it('links each branch to its own page', async () => {
     server.use(http.get('*/api/v1/tenants/:id/gyms', () => HttpResponse.json(gyms)));
     renderScreen(<BranchesPage />);
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Edit Kandy City' }));
-    expect(await screen.findByRole('button', { name: 'Deactivate' })).toBeDisabled();
+    await screen.findAllByText('Kandy City');
+    expect(screen.getAllByRole('link', { name: 'Manage Kandy City' })[0]).toHaveAttribute(
+      'href',
+      `/branches/${GYM_A}`,
+    );
+  });
+
+  it('shows a branch with its staff, and will not deactivate the only active branch', async () => {
+    server.use(
+      http.get('*/api/v1/tenants/:id/gyms', () => HttpResponse.json(gyms)),
+      http.get('*/api/v1/tenants/:id/employees', ({ request }) => {
+        expect(new URL(request.url).searchParams.get('gymId')).toBe(GYM_A);
+        return HttpResponse.json(paged([buildEmployee({ name: 'Nimal Perera' })]));
+      }),
+    );
+    renderScreen(<BranchPage />, { path: `/branches/${GYM_A}` });
+    expect(await screen.findByRole('heading', { name: /Kandy City/ })).toBeInTheDocument();
+    expect(await screen.findByText('Nimal Perera')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Deactivate branch' })).toBeDisabled();
+  });
+
+  it('says so when the branch does not exist', async () => {
+    server.use(http.get('*/api/v1/tenants/:id/gyms', () => HttpResponse.json(gyms)));
+    renderScreen(<BranchPage />, { path: '/branches/nope' });
+    expect(await screen.findByText("We couldn't find this branch")).toBeInTheDocument();
   });
 
   it('hides write controls when read-only', async () => {

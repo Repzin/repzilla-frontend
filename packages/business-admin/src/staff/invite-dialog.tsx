@@ -53,6 +53,7 @@ export function InviteDialog({
     <Modal
       open={open}
       onOpenChange={onOpenChange}
+      className="max-w-150"
       title="Invite staff"
       description="They get an email to join your business."
     >
