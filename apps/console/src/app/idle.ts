@@ -30,7 +30,14 @@ export function startIdleWatch(minutes: number): () => void {
     }
   };
   const onVisibility = () => {
-    if (document.visibilityState === 'visible') activity();
+    if (document.visibilityState !== 'visible') return;
+    // A sleeping laptop stalls the timer: if the limit already passed, sign out instead of resetting the clock.
+    if (Date.now() - store.getState().lastActivityAt >= limit) {
+      clearInterval(timer);
+      endSession('idle');
+      return;
+    }
+    activity();
   };
 
   if (channel) {

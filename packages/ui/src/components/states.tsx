@@ -10,19 +10,22 @@ export function EmptyState({
   description,
   action,
   className,
+  headingLevel: Heading = 'h3',
 }: {
   icon?: ReactNode;
   title: string;
   description?: string | undefined;
   action?: ReactNode;
   className?: string | undefined;
+  /** Use 'h1' when the empty state is the whole page (for example a 404). */
+  headingLevel?: 'h1' | 'h2' | 'h3';
 }) {
   return (
     <div className={cn('flex flex-col items-center gap-2 px-6 py-8 text-center', className)}>
       <span className="inline-flex size-14 items-center justify-center rounded-card bg-surface-2 text-muted [&_svg]:size-[26px]">
         {icon}
       </span>
-      <h3 className="mt-1 text-[17px] font-semibold">{title}</h3>
+      <Heading className="mt-1 text-[17px] font-semibold">{title}</Heading>
       {description ? <p className="max-w-75 text-[15px] text-muted">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
     </div>

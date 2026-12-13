@@ -295,4 +295,25 @@ describe('API client', () => {
 
     expect(rawSearch).toMatch(/^\?q=a%25b(%20|\+)c$/);
   });
+
+  it('asks for the reason of the tenant in the URL, so another business never gets it', async () => {
+    const seen: Record<string, string | null> = {};
+    server.use(
+      http.patch('*/api/v1/tenants/:id', ({ request, params }) => {
+        seen[String(params.id)] = request.headers.get('x-support-reason');
+        return HttpResponse.json({ id: String(params.id), version: 2, status: 'active' });
+      }),
+    );
+    configureTestApiClient({ getSupportReason: (id) => (id === 't1' ? 'Fixing hours' : null) });
+    const body = {
+      expectedVersion: 1,
+      name: 'X',
+      contactEmail: null,
+      contactPhone: null,
+      registrationFeeAmount: 0,
+    };
+    await call('patch', '/api/v1/tenants/{tenantId}', { path: { tenantId: 't1' }, body });
+    await call('patch', '/api/v1/tenants/{tenantId}', { path: { tenantId: 't2' }, body });
+    expect(seen).toEqual({ t1: 'Fixing hours', t2: null });
+  });
 });

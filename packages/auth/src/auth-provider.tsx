@@ -18,7 +18,7 @@ export interface RepzinAuthProviderProps {
   /** `router.navigate`, from the app. */
   onNavigate: (path: string) => void;
   /** Console only. */
-  getSupportReason?: (() => string | null) | undefined;
+  getSupportReason?: ((tenantId: string) => string | null) | undefined;
   /** Shown while the SDK loads. The app passes its full-screen spinner. */
   loadingFallback?: ReactNode;
   children: ReactNode;

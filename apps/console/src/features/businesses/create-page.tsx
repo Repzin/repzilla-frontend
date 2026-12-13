@@ -50,7 +50,7 @@ export function CreateBusinessPage() {
           );
         } else {
           const left = applyServerErrors(
-            setError as never,
+            setError,
             error.fieldErrors,
             error.formErrors,
             Object.keys(values),

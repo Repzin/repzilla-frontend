@@ -12,8 +12,8 @@ Monorepo for the Repzin frontend applications and shared packages (npm workspace
   - `@repzin/api`: OpenAPI types, typed axios client, errors, and query hooks
   - `@repzin/auth`: AuthKit wiring, session model, and permissions
   - `@repzin/ui`: Design tokens and shared UI components
+  - `@repzin/business-admin`: Settings, branches and staff screens shared by the portal (owner) and the console (support mode)
   - `@repzin/test-utils`: MSW server, builders, and test helpers
-- **Prototype (`legacy/`)**: Original localStorage prototype kept for reference only (removed in Phase 7).
 
 ## Requirements
 
@@ -43,3 +43,7 @@ Copy each app's environment template if you need custom local settings:
 ## Documentation
 
 See the implementation plans in [docs/local/plans/README.md](docs/local/plans/README.md).
+
+## Release
+
+See [docs/deploy.md](docs/deploy.md) for environments, variables and the deploy checklist, and [docs/endpoint-coverage.md](docs/endpoint-coverage.md) for which screen calls which endpoint.

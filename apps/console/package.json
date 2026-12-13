@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node ../../scripts/build-hosting.mjs console",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json"
   },
@@ -12,6 +12,7 @@
     "@hookform/resolvers": "^7.0.13",
     "@repzin/api": "*",
     "@repzin/auth": "*",
+    "@repzin/business-admin": "*",
     "@repzin/lib": "*",
     "@repzin/ui": "*",
     "@tanstack/react-query": "^5.108.6",

@@ -6,6 +6,7 @@ export function NotFoundPage() {
   return (
     <main className="grid min-h-dvh place-items-center bg-canvas p-6 text-ink">
       <EmptyState
+        headingLevel="h1"
         icon={<SearchX />}
         title="Page not found"
         description="That address doesn't exist."

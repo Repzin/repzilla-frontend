@@ -11,6 +11,14 @@ import {
   EmptyState,
   ErrorState,
   ListGroup,
+  Table,
+  TBody,
+  Td,
+  Th,
+  THead,
+  Tr,
+  VisuallyHidden,
+  useIsDesktop,
   ListRow,
   Modal,
   PageHeader,
@@ -43,6 +51,7 @@ const TONE: Record<string, StatusTone> = {
 export function OperatorsPage() {
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
+  const desktop = useIsDesktop();
   const { status, q, page } = parseOperatorParams(params);
   const [text, setText] = useState(q ?? '');
   const debounced = useDebouncedValue(text, 300);
@@ -129,6 +138,54 @@ export function OperatorsPage() {
         />
       ) : list.data.items.length === 0 ? (
         <EmptyState title={q ? `No operators match "${q}"` : 'No operators here'} />
+      ) : desktop ? (
+        <Table>
+          <THead>
+            <Tr>
+              <Th>Operator</Th>
+              <Th>Email</Th>
+              <Th>Status</Th>
+              <Th>
+                <VisuallyHidden>Manage</VisuallyHidden>
+              </Th>
+            </Tr>
+          </THead>
+          <TBody>
+            {list.data.items.map((op) => (
+              <Tr key={op.id}>
+                <Td className="font-medium">{op.name}</Td>
+                <Td>
+                  <span className="block">{op.email ?? '—'}</span>
+                  {op.status === 'invited' && op.invitationExpiresAt ? (
+                    <span className="block text-xs text-muted">
+                      expires {formatDate(asInstant(op.invitationExpiresAt))}
+                    </span>
+                  ) : null}
+                </Td>
+                <Td>
+                  <StatusBadge tone={TONE[op.status] ?? 'neutral'}>
+                    {op.status === 'expired' ? 'Invite expired' : op.status}
+                  </StatusBadge>
+                </Td>
+                <Td className="text-right">
+                  {op.status === 'active' && op.id !== myId ? (
+                    <Button
+                      size="sm"
+                      variant="dangerTonal"
+                      aria-label={`Disable ${op.name}`}
+                      onClick={() => {
+                        setDisableError(null);
+                        setTarget({ id: op.id, name: op.name, version: op.version });
+                      }}
+                    >
+                      Disable
+                    </Button>
+                  ) : null}
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </Table>
       ) : (
         <ListGroup>
           {list.data.items.map((op) => (

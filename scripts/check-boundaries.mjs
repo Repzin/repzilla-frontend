@@ -11,6 +11,7 @@ const DEPS = {
   ui: ['lib'],
   auth: ['api', 'lib'],
   'test-utils': ['api', 'auth', 'ui', 'lib'],
+  'business-admin': ['api', 'auth', 'ui', 'lib'],
 };
 const APPS = ['portal', 'console'];
 const IMPORT_RE =
@@ -51,6 +52,10 @@ for (const abs of files) {
   for (const m of src.matchAll(IMPORT_RE)) {
     const spec = m[1] ?? m[2] ?? m[3];
     const target = spec.startsWith('.') ? resolveRelative(file, spec) : spec;
+
+    // Screens must stay out of the initial bundle: import them with import() or from a lazily loaded *-route file.
+    if (m[1] === '@repzin/business-admin/screens' && !isTest && !/-route\.tsx$/.test(file))
+      fail("static import of '@repzin/business-admin/screens'; use import() so it stays lazy");
 
     if (app) {
       for (const other of APPS.filter((a) => a !== app)) {

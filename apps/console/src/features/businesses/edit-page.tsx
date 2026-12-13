@@ -76,7 +76,7 @@ function EditForm({ detail }: { detail: PlatformTenantDetailDto }) {
         } else {
           setLeftover(
             applyServerErrors(
-              setError as never,
+              setError,
               error.fieldErrors,
               error.formErrors,
               Object.keys(values),

@@ -31,7 +31,7 @@ export function Select({
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            'min-w-0 flex-1 appearance-none border-0 bg-transparent pr-8 text-base text-ink outline-0 focus-visible:shadow-none disabled:opacity-50',
+            'rz-select min-w-0 flex-1 appearance-none border-0 bg-transparent pr-8 text-base text-ink outline-0 focus-visible:shadow-none disabled:opacity-50',
             className,
           )}
         >

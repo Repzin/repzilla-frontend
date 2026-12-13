@@ -294,6 +294,7 @@
   --button-secondary-bg-hover: var(--surface-2);
   --button-secondary-border-hover: var(--ink);
   --button-tonal-bg: var(--surface-2);
+  --button-tonal-border: transparent;
   --button-tonal-label: var(--ink);
   --button-tonal-bg-hover: var(--surface-3);
   --button-tonal-accent-border: var(--accent-line);
@@ -371,11 +372,17 @@
 
 :root,
 [data-theme="dark"] {
+  --button-tonal-bg: var(--surface-2);
+  --button-tonal-border: transparent;
+  --button-tonal-bg-hover: var(--surface-3);
   --tab-indicator: var(--accent);
   --seg-thumb: var(--surface-3);
 }
 
 [data-theme="light"] {
+  --button-tonal-bg: #e7e9e1;
+  --button-tonal-border: #c4c9b8;
+  --button-tonal-bg-hover: #dadecf;
   --tab-indicator: var(--ink);
   --seg-thumb: var(--surface);
 }

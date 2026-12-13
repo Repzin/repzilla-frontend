@@ -26,3 +26,7 @@ dist-ssr
 
 docs/local/*
 design/*
+# Source maps are kept out of dist (scripts/build-hosting.mjs) and never deployed.
+dist-sourcemaps/
+playwright-report/
+test-results/

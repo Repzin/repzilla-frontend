@@ -16,8 +16,8 @@ export const buttonVariants = cva(
         secondary:
           'bg-(--button-secondary-bg) text-(--button-secondary-label) shadow-[inset_0_0_0_1px_var(--button-secondary-border)] hover:bg-(--button-secondary-bg-hover) hover:shadow-[inset_0_0_0_1px_var(--button-secondary-border-hover)]',
         tonal:
-          'bg-(--button-tonal-bg) text-(--button-tonal-label) hover:bg-(--button-tonal-bg-hover)',
-        back: 'bg-(--button-tonal-bg) text-(--button-tonal-label) hover:bg-(--button-tonal-bg-hover)',
+          'bg-(--button-tonal-bg) text-(--button-tonal-label) shadow-[inset_0_0_0_1px_var(--button-tonal-border)] hover:bg-(--button-tonal-bg-hover)',
+        back: 'bg-(--button-tonal-bg) text-(--button-tonal-label) shadow-[inset_0_0_0_1px_var(--button-tonal-border)] hover:bg-(--button-tonal-bg-hover)',
         tonalAccent:
           'bg-(--button-tonal-bg) text-(--button-tonal-label) shadow-[inset_0_0_0_1px_var(--button-tonal-accent-border)] hover:bg-(--button-tonal-accent-bg-hover)',
         accent:

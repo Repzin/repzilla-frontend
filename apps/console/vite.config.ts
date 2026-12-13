@@ -3,6 +3,7 @@ import react, { reactCompilerPreset } from '@vitejs/plugin-react';
 import babel from '@rolldown/plugin-babel';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
+import { previewHeaders } from '../../scripts/hosting.mjs';
 
 export default defineConfig(({ mode }) => {
   // API_PROXY_TARGET is not VITE_-prefixed, so it never reaches the browser bundle.
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: { '/api': { target: apiTarget, changeOrigin: true } },
     },
-    preview: { port: 4174, strictPort: true },
-    build: { target: 'es2023', sourcemap: 'hidden' },
+    preview: { port: 4174, strictPort: true, headers: previewHeaders('console', env) },
+    build: { target: 'es2023', sourcemap: 'hidden', manifest: true },
   };
 });

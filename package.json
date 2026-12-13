@@ -27,10 +27,16 @@
     "api:sync": "node scripts/api-sync.mjs && node scripts/api-gen.mjs",
     "api:gen": "node scripts/api-gen.mjs",
     "api:check": "node scripts/api-check.mjs",
-    "verify": "npm run format:check && npm run lint && npm run check:boundaries && npm run theme:check && npm run api:check && npm run typecheck && npm run test && npm run build"
+    "verify": "npm run format:check && npm run lint && npm run check:boundaries && npm run theme:check && npm run api:check && npm run typecheck && npm run test && npm run build && npm run check:dist && npm run check:bundle && npm run check:coverage",
+    "check:dist": "node scripts/check-dist.mjs",
+    "check:bundle": "node scripts/check-bundle.mjs",
+    "e2e": "playwright test",
+    "check:coverage": "node scripts/check-coverage.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@babel/core": "^7.29.7",
+    "@playwright/test": "^1.66.0",
     "@rolldown/plugin-babel": "^0.2.4",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/react-query-devtools": "^5.108.6",
