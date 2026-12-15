@@ -105,6 +105,25 @@ describe('portal routing', () => {
     expect(await screen.findByText('Kandy Lift Club')).toBeInTheDocument();
   });
 
+  it('shows the branch scope and preserves it in desktop and mobile navigation', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            gyms: [{ gymId: 'g', gymCode: 'hq', gymName: 'HQ', gymStatus: 'active', role: null }],
+          }),
+        ],
+      }),
+    );
+    renderAt('/b/kandy?branch=g');
+    expect(await screen.findByText('Viewing: HQ')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Branch view' })).toHaveValue('g');
+    for (const link of screen.getAllByRole('link', { name: 'Branches' })) {
+      expect(link).toHaveAttribute('href', '/b/kandy/branches?branch=g');
+    }
+  });
+
   it('shows the 403 screen to a manager on /staff', async () => {
     serveMe(
       me({
