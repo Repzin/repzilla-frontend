@@ -104,7 +104,7 @@ export function StaffListPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Staff."
+        title="Staff"
         actions={
           canWrite ? (
             <Button leadingIcon={<Plus />} onClick={() => setInviteOpen(true)}>

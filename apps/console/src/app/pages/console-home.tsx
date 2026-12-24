@@ -17,19 +17,6 @@ import { tenantCountsQuery, tenantListQuery } from '../../features/businesses/ap
 
 const OLDEST_PAGE = { status: 'provisioning', page: 1, pageSize: 100 } as const;
 
-function greeting(): string {
-  const hour = Number(
-    new Intl.DateTimeFormat('en-LK', {
-      hour: 'numeric',
-      hour12: false,
-      timeZone: 'Asia/Colombo',
-    }).format(new Date()),
-  );
-  if (hour < 12) return 'Good morning.';
-  if (hour < 17) return 'Good afternoon.';
-  return 'Good evening.';
-}
-
 /** The console home: exactly 3 queries (counts, the provisioning page, operators). */
 export function ConsoleHome() {
   const navigate = useNavigate();
@@ -56,8 +43,7 @@ export function ConsoleHome() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title={greeting()}
-        dim={waiting === undefined ? undefined : `${waiting} to review.`}
+        title="Business overview"
         actions={
           <Button className="max-md:hidden" onClick={() => navigate('/businesses/new')}>
             <Plus aria-hidden /> New business

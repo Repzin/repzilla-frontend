@@ -130,7 +130,7 @@ function SettingsForm({ profile }: { profile: TenantProfileDto }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Settings." dim={profile.name} />
+      <PageHeader title="Settings" dim={profile.name} />
       {readOnly ? (
         <Banner tone="warning">This business is suspended. Changes are turned off.</Banner>
       ) : null}

@@ -51,7 +51,7 @@ export function BranchesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Branches."
+        title="Branches"
         dim={`${gyms.length} ${gyms.length === 1 ? 'location' : 'locations'}.`}
         actions={
           canWrite ? (

@@ -4,7 +4,7 @@ import { renderAs } from '../lib/render-as';
 import { Button } from './button';
 
 export const Table = ({ className, ...rest }: ComponentProps<'table'>) => (
-  <table {...rest} className={cn('w-full border-collapse text-sm', className)} />
+  <table {...rest} className={cn('w-full border-collapse bg-surface text-sm', className)} />
 );
 export const THead = (props: ComponentProps<'thead'>) => <thead {...props} />;
 export const TBody = (props: ComponentProps<'tbody'>) => <tbody {...props} />;
@@ -21,7 +21,7 @@ export const Th = ({ className, ...rest }: ComponentProps<'th'>) => (
   <th
     {...rest}
     className={cn(
-      'px-4 py-3 text-left text-xs font-semibold tracking-[0.04em] text-(--table-head-label) uppercase shadow-[inset_0_-1px_0_var(--table-separator)]',
+      'bg-surface-2 px-4 py-3 text-left text-xs font-semibold tracking-[0.04em] text-(--table-head-label) uppercase shadow-[inset_0_-1px_0_var(--table-separator)]',
       className,
     )}
   />

@@ -119,7 +119,7 @@ describe('portal routing', () => {
       }),
     );
     renderAt('/b/kandy?branch=g');
-    expect(await screen.findByText('Viewing: HQ')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Branch view' })).toHaveValue('g');
     for (const link of screen.getAllByRole('link', { name: 'Branches' })) {
       expect(link).toHaveAttribute('href', '/b/kandy/branches?branch=g');
@@ -212,7 +212,9 @@ describe('portal routing', () => {
       emergencyPhoneNumber: '0110000000',
     });
     expect(await screen.findByRole('heading', { name: /sample member/i })).toBeInTheDocument();
-    expect(screen.queryByRole('combobox', { name: 'Registration action' })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('combobox', { name: 'Change registration status' }),
+    ).not.toBeInTheDocument();
   });
 
   it('selects the owner’s only active gym automatically', async () => {

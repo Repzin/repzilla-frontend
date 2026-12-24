@@ -96,7 +96,7 @@ export function MemberPicker({
                 role="option"
                 aria-selected={index === highlighted}
                 onMouseDown={(event) => event.preventDefault()}
-                onMouseMove={() => setActive(index)}
+                onMouseEnter={() => setActive(index)}
                 onClick={() => select(member)}
                 className={`cursor-pointer px-4 py-3 text-sm ${index === highlighted ? 'bg-surface-2' : ''}`}
               >

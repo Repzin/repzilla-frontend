@@ -26,7 +26,7 @@ export function IconButton({
       aria-label={label}
       className={cn(
         'relative inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-(--button-tonal-bg) text-ink shadow-[inset_0_0_0_1px_var(--button-tonal-border)]',
-        'transition-colors duration-(--dur-base) hover:bg-(--button-tonal-bg-hover) active:scale-[0.97] disabled:opacity-50',
+        'transition-colors duration-(--dur-base) hover:bg-(--button-tonal-bg-hover) disabled:opacity-50',
         '[&_svg]:size-5',
         className,
       )}

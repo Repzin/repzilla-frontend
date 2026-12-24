@@ -67,7 +67,7 @@ export function PaymentsPage() {
           ) : null
         }
       />
-      <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-3">
         <Select
           label="Gym"
           value={selected?.gymId ?? ''}
@@ -152,7 +152,7 @@ function PaymentHistory({
       {items.length === 0 ? (
         <EmptyState title="No payments found" />
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-card border border-line">
           <Table>
             <THead>
               <Tr>
@@ -161,7 +161,7 @@ function PaymentHistory({
                 <Th>Purpose</Th>
                 <Th>Amount</Th>
                 <Th>Method</Th>
-                <Th>Gym</Th>
+                {!gymId && <Th>Gym</Th>}
                 <Th>Received by</Th>
                 <Th>Reference</Th>
               </Tr>
@@ -177,13 +177,14 @@ function PaymentHistory({
                   <Td>
                     {payment.purpose === 'membership' ? 'Package purchase' : 'Registration fee'}
                   </Td>
-                  <Td>{formatLkr(payment.amount)}</Td>
+                  <Td className="font-semibold whitespace-nowrap tabular-nums">
+                    {formatLkr(payment.amount)}
+                  </Td>
                   <Td>{methods[payment.method] ?? payment.method}</Td>
-                  <Td>{payment.gymName ?? 'Unassigned'}</Td>
+                  {!gymId && <Td>{payment.gymName ?? 'Unassigned'}</Td>}
                   <Td>{payment.receivedBy}</Td>
                   <Td>
                     <span className="block">{payment.externalReference ?? '—'}</span>
-                    <span className="text-xs text-muted">{payment.id}</span>
                   </Td>
                 </Tr>
               ))}
@@ -211,7 +212,7 @@ function Metric({ label, value }: { label: string; value: string }) {
   return (
     <Card>
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-1 text-xl font-bold tracking-tight tabular-nums">{value}</p>
     </Card>
   );
 }

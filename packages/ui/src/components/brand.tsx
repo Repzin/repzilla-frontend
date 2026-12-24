@@ -1,3 +1,4 @@
+import { Dumbbell } from 'lucide-react';
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { RoleChip } from './status-badge';
@@ -6,8 +7,14 @@ export function Wordmark({ className, ...rest }: ComponentProps<'span'>) {
   return (
     <span
       {...rest}
-      className={cn('font-display text-xl font-extrabold tracking-[-0.03em]', className)}
+      className={cn(
+        'inline-flex items-center gap-2.5 font-display text-xl font-extrabold tracking-[-0.03em]',
+        className,
+      )}
     >
+      <span className="inline-grid size-8 place-items-center rounded-control bg-primary text-on-primary">
+        <Dumbbell aria-hidden className="size-5" />
+      </span>
       Repzin
     </span>
   );
@@ -71,7 +78,7 @@ export function AppHeader({
           {role}
         </RoleChip>
       ) : null}
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="ml-auto flex min-w-0 items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

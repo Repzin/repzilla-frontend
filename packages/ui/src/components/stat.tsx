@@ -24,9 +24,8 @@ export interface StatTileProps {
 
 export function StatTile({ label, value, icon, tone = 'lime', link, className }: StatTileProps) {
   const tileClass = cn(
-    'flex min-h-31 flex-col gap-2 rounded-(--card-radius) bg-(--tile-bg) p-3.5 text-(--tile-value) shadow-[inset_0_0_0_1px_var(--tile-border),var(--card-shadow)] transition-[box-shadow,transform] duration-(--dur-base)',
-    link &&
-      'hover:-translate-y-px hover:shadow-[inset_0_0_0_1px_var(--line-strong),var(--shadow-2)]',
+    'flex min-h-31 flex-col gap-2 rounded-(--card-radius) bg-(--tile-bg) p-3.5 text-(--tile-value) shadow-[inset_0_0_0_1px_var(--tile-border),var(--card-shadow)] transition-[box-shadow] duration-(--dur-base)',
+    link && 'hover:shadow-[inset_0_0_0_1px_var(--line-strong),var(--shadow-2)]',
     className,
   );
   const content = (

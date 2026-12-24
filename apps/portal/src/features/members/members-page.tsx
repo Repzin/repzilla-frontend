@@ -6,6 +6,7 @@ import { useMembers, usePendingMemberJoinCount } from '@repzin/api';
 import { useDebouncedValue } from '@repzin/lib';
 import {
   Button,
+  Avatar,
   EmptyState,
   ErrorState,
   ListGroup,
@@ -118,7 +119,7 @@ function MemberList({
 
   return (
     <>
-      <div className="grid max-w-3xl gap-3 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <TextField
           label="Search members"
           placeholder="Name, member number or mobile"
@@ -165,6 +166,11 @@ function MemberList({
           {result.data.items.map((member) => (
             <ListRow
               key={member.id}
+              leading={
+                <span aria-hidden>
+                  <Avatar name={member.name} />
+                </span>
+              }
               title={member.name}
               subtitle={[member.memberNumber, member.phoneNumber].filter(Boolean).join(' · ')}
               link={<Link to={`${base}/${member.id}${branchSearch}`} />}

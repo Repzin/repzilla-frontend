@@ -38,10 +38,10 @@ export function PurchasesPage() {
   return (
     <div className="flex max-w-4xl flex-col gap-5">
       <PageHeader
-        title="Package purchases"
+        title={adding ? 'Add payment' : 'Package purchases'}
         actions={
           canPurchase ? (
-            <Button onClick={() => setAdding(!adding)}>
+            <Button variant={adding ? 'tonal' : 'primary'} onClick={() => setAdding(!adding)}>
               {adding ? 'View purchases' : 'Purchase package'}
             </Button>
           ) : null

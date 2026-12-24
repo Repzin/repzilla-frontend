@@ -12,6 +12,7 @@ import {
   IconButton,
   Sidebar,
   SidebarItem,
+  Wordmark,
 } from '@repzin/ui';
 import { env } from '../../env';
 import { parentPath } from '../parent-path';
@@ -51,9 +52,7 @@ export function ConsoleShell() {
       <Sidebar
         label="Main"
         className={collapsed ? 'hidden' : 'hidden md:flex'}
-        header={
-          <span className="font-display text-xl font-extrabold tracking-[-0.03em]">Repzin</span>
-        }
+        header={<Wordmark />}
       >
         {ITEMS.map((item) => (
           <SidebarItem
@@ -67,7 +66,7 @@ export function ConsoleShell() {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 border-b border-line px-4 py-2 md:px-8">
+        <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3 md:px-8">
           <IconButton
             label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
             className="size-9 max-md:hidden [&_svg]:size-[18px]"
@@ -92,7 +91,7 @@ export function ConsoleShell() {
           />
         </div>
         <main
-          className={`flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
+          className={`mx-auto w-full max-w-[1440px] flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
         >
           {back ? (
             <div className="mb-2">

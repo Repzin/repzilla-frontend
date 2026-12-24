@@ -24,8 +24,8 @@ export function Sidebar({
         className,
       )}
     >
-      {header ? <div className="mb-4 px-3">{header}</div> : null}
-      <nav aria-label={label} className="flex flex-col gap-0.5">
+      {header ? <div className="mb-5 border-b border-line px-3 pb-5">{header}</div> : null}
+      <nav aria-label={label} className="flex flex-col gap-1">
         {children}
       </nav>
       {footer ? <div className="mt-auto px-1 pt-4">{footer}</div> : null}
@@ -89,7 +89,7 @@ export function Dock({
       <nav
         aria-label={label}
         className={cn(
-          'rz-material flex items-center justify-around gap-1 rounded-dialog bg-(--dock-bg) p-1.5 shadow-[var(--shadow-3),inset_0_0_0_1px_rgba(255,255,255,0.06)] backdrop-blur-xl',
+          'rz-material flex items-center justify-start gap-1 overflow-x-auto rounded-dialog bg-(--dock-bg) p-1.5 shadow-[var(--shadow-3),inset_0_0_0_1px_rgba(255,255,255,0.06)] backdrop-blur-xl',
           'mb-[env(safe-area-inset-bottom)]',
           className,
         )}
@@ -103,7 +103,7 @@ export function Dock({
 export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'count'>) {
   return renderAs(
     link,
-    'relative flex h-12 min-w-12 items-center justify-center gap-2 rounded-[14px] px-3.5 text-[15px] font-semibold text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
+    'relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] px-1 text-[11px] font-medium text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
     <>
       {active ? (
         <m.span
@@ -119,9 +119,7 @@ export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'coun
       >
         {icon}
       </span>
-      <span className={cn('relative z-10', active ? 'text-(--dock-active-label)' : 'sr-only')}>
-        {label}
-      </span>
+      <span className={cn('relative z-10', active && 'text-(--dock-active-label)')}>{label}</span>
     </>,
     active ? { 'aria-current': 'page' } : {},
   );
@@ -139,7 +137,7 @@ export function Fab({
       aria-label={label}
       {...rest}
       className={cn(
-        'inline-flex size-(--fab) items-center justify-center rounded-round bg-(--button-primary-bg) text-(--button-primary-label) shadow-raised transition-[transform,background-color] duration-(--dur-base) hover:-translate-y-0.5 hover:bg-(--button-primary-bg-hover) hover:text-(--button-primary-label-hover) active:scale-95 [&_svg]:size-6',
+        'inline-flex size-(--fab) items-center justify-center rounded-round bg-(--button-primary-bg) text-(--button-primary-label) shadow-raised transition-[background-color] duration-(--dur-base) hover:bg-(--button-primary-bg-hover) hover:text-(--button-primary-label-hover) [&_svg]:size-6',
         className,
       )}
     >
