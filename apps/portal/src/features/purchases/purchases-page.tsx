@@ -1,9 +1,13 @@
 import { useState } from 'react';
+import { Building2 } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { canInGym } from '@repzin/auth';
 import { usePurchases } from '@repzin/api';
 import {
+  BackLink,
   Button,
+  ListGroup,
+  ListRow,
   EmptyState,
   ErrorState,
   PageHeader,
@@ -19,24 +23,29 @@ import { PurchaseSummary } from './purchase-summary';
 export function PurchasesPage() {
   const tenant = useCurrentTenant();
   const { branches, branch, selectBranch } = useBranchScope();
-  const eligible = branches.filter(
-    (gym) =>
-      canInGym(tenant, gym.gymId, 'payments.read') ||
-      canInGym(tenant, gym.gymId, 'subscriptions.sell'),
+  const [params] = useSearchParams();
+  const newPayment = params.get('new') === '1';
+  const [adding, setAdding] = useState(newPayment);
+  const canSell = (gym: (typeof branches)[number]) =>
+    gym.gymStatus === 'active' &&
+    tenant.tenantStatus === 'active' &&
+    canInGym(tenant, gym.gymId, 'subscriptions.sell') &&
+    canInGym(tenant, gym.gymId, 'payments.collect');
+  const eligible = branches.filter((gym) =>
+    adding ? canSell(gym) : canInGym(tenant, gym.gymId, 'payments.read') || canSell(gym),
   );
   const selected =
     eligible.find((gym) => gym.gymId === branch?.gymId) ??
-    (eligible.length === 1 ? eligible[0] : undefined);
-  const [params] = useSearchParams();
-  const [adding, setAdding] = useState(() => params.get('new') === '1');
-  const canPurchase =
-    selected?.gymStatus === 'active' &&
-    tenant.tenantStatus === 'active' &&
-    canInGym(tenant, selected.gymId, 'subscriptions.sell') &&
-    canInGym(tenant, selected.gymId, 'payments.collect');
+    (!branch && eligible.length === 1 ? eligible[0] : undefined);
+  const canPurchase = selected && canSell(selected);
+  const parent = !newPayment ? 'Members' : params.get('from') === 'payments' ? 'Payments' : 'Home';
+  const base = `/b/${tenant.tenantCode}`;
+  const parentPath = parent === 'Home' ? base : `${base}/${parent.toLowerCase()}`;
+  const scope = selected ? `?branch=${selected.gymId}` : '';
 
   return (
     <div className="flex max-w-4xl flex-col gap-5">
+      <BackLink label={parent} link={<Link to={parentPath + scope} />} />
       <PageHeader
         title={adding ? 'Add payment' : 'Package purchases'}
         actions={
@@ -47,28 +56,40 @@ export function PurchasesPage() {
           ) : null
         }
       />
-      <div className="max-w-sm">
-        <Select
-          label="Gym"
-          value={selected?.gymId ?? ''}
-          disabled={!tenant.isOwner}
-          onChange={(event) => {
-            selectBranch(event.currentTarget.value || null, true);
-          }}
-        >
-          <option value="">Select a gym</option>
-          {eligible.map((gym) => (
-            <option key={gym.gymId} value={gym.gymId}>
-              {gym.gymName}
-            </option>
-          ))}
-        </Select>
-      </div>
-      {!selected ? (
-        <EmptyState
-          title="Select a gym"
-          description="Choose a gym to view purchases or sell a package."
-        />
+      {selected && (
+        <div className="max-w-sm">
+          <Select
+            label="Gym"
+            value={selected.gymId}
+            disabled={eligible.length === 1}
+            onChange={(event) => selectBranch(event.currentTarget.value, true)}
+          >
+            {eligible.map((gym) => (
+              <option key={gym.gymId} value={gym.gymId}>
+                {gym.gymName}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
+      {!eligible.length ? (
+        <EmptyState title={adding ? 'No gyms available for payments' : 'No gyms available'} />
+      ) : !selected ? (
+        <section className="flex max-w-2xl flex-col gap-3">
+          <h2 className="font-semibold">
+            {adding ? 'Which gym is collecting this payment?' : 'Choose a gym'}
+          </h2>
+          <ListGroup>
+            {eligible.map((gym) => (
+              <ListRow
+                key={gym.gymId}
+                leading={<Building2 aria-hidden />}
+                title={gym.gymName}
+                onPress={() => selectBranch(gym.gymId, true)}
+              />
+            ))}
+          </ListGroup>
+        </section>
       ) : adding && canPurchase ? (
         <PurchaseForm
           key={`${tenant.tenantId}:${selected.gymId}`}
@@ -87,11 +108,6 @@ export function PurchasesPage() {
           description="Choose Purchase package to start."
         />
       )}
-      <Button asChild variant="tonal" className="self-start">
-        <Link to={`/b/${tenant.tenantCode}/members${selected ? `?branch=${selected.gymId}` : ''}`}>
-          Back to members
-        </Link>
-      </Button>
     </div>
   );
 }

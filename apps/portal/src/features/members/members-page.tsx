@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { ContactRound, Plus, Search } from 'lucide-react';
 import { Link } from 'react-router';
 import { can } from '@repzin/auth';
-import { useMembers, usePendingMemberJoinCount } from '@repzin/api';
+import { useMembers } from '@repzin/api';
 import { useDebouncedValue } from '@repzin/lib';
 import {
   Button,
@@ -22,18 +22,13 @@ import { useCurrentTenant } from '../../app/guards/tenant-context';
 import { RegistrationBadge } from './member-ui';
 import { registrationLabels } from './member-formatting';
 import { MemberJoinLink } from './member-join-link';
-import { useRegistrationBranch } from './use-registration-branch';
+import { PendingRequestsContext, useRegistrationBranch } from './use-registration-branch';
 
 export function MembersPage() {
   const tenant = useCurrentTenant();
   const { branch, invalid, search: branchSearch } = useBranchScope();
   const { eligible, selected, selectedSearch } = useRegistrationBranch();
-  const pendingRequests = usePendingMemberJoinCount(
-    tenant.tenantId,
-    tenant.tenantStatus === 'active'
-      ? (selected ? [selected] : eligible).map((gym) => gym.gymId)
-      : [],
-  );
+  const pendingRequests = useContext(PendingRequestsContext);
   const base = `/b/${tenant.tenantCode}/members`;
   return (
     <div className="flex flex-col gap-6">
@@ -147,6 +142,26 @@ function MemberList({
           ))}
         </Select>
       </div>
+      {(text || status) && (
+        <div className="flex items-center justify-between gap-2">
+          <span role="status" className="text-sm text-muted">
+            {result.data && search === text.trim()
+              ? `${result.data.total} ${result.data.total === 1 ? 'member' : 'members'}`
+              : null}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setText('');
+              setStatus('');
+              setPage(1);
+            }}
+          >
+            Clear filters
+          </Button>
+        </div>
+      )}
       {result.isPending ? (
         <Skeleton className="h-40" />
       ) : result.isError ? (
@@ -175,7 +190,7 @@ function MemberList({
               subtitle={[member.memberNumber, member.phoneNumber].filter(Boolean).join(' · ')}
               link={<Link to={`${base}/${member.id}${branchSearch}`} />}
               trailing={
-                <span className="flex flex-wrap justify-end gap-1">
+                <span className="flex max-w-28 flex-wrap justify-end gap-1 lg:max-w-none">
                   {member.registrations.slice(0, 3).map((registration) => (
                     <RegistrationBadge key={registration.id} status={registration.status} />
                   ))}

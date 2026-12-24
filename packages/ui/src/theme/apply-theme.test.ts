@@ -44,7 +44,7 @@ describe('theme sync', () => {
     useThemeStore.getState().setPreference('light');
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(document.querySelector('meta[name="theme-color"]')?.getAttribute('content')).toBe(
-      '#f3f6fa',
+      '#f4f5f2',
     );
   });
 

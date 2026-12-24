@@ -28,6 +28,7 @@ export function MemberPicker({
     { gymId, search, status: 'approved', page: 1 },
     open && !disabled,
   );
+  const searching = search !== text.trim() || matches.isFetching;
   const rows = (search === text.trim() ? (matches.data?.items ?? []) : []).filter(
     (member) => !excluded.includes(member.id),
   );
@@ -60,6 +61,7 @@ export function MemberPicker({
         value={text}
         disabled={disabled}
         onFocus={() => setOpen(true)}
+        onClick={() => setOpen(true)}
         onChange={(event) => {
           setText(event.currentTarget.value);
           setActive(0);
@@ -73,12 +75,12 @@ export function MemberPicker({
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             setOpen(true);
-            setActive((previous) =>
-              Math.max(
-                0,
-                Math.min(rows.length - 1, previous + (event.key === 'ArrowDown' ? 1 : -1)),
-              ),
+            const next = Math.max(
+              0,
+              Math.min(rows.length - 1, highlighted + (event.key === 'ArrowDown' ? 1 : -1)),
             );
+            setActive(next);
+            document.getElementById(`${listId}-${next}`)?.scrollIntoView?.({ block: 'nearest' });
           }
           if (event.key === 'Enter' && expanded) {
             event.preventDefault();
@@ -87,7 +89,7 @@ export function MemberPicker({
         }}
       />
       {expanded && (
-        <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-card border border-line bg-surface shadow-lg">
+        <div className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-card border border-line bg-surface shadow-overlay">
           <ul id={listId} role="listbox" aria-label={label}>
             {rows.map((member, index) => (
               <li
@@ -98,26 +100,26 @@ export function MemberPicker({
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActive(index)}
                 onClick={() => select(member)}
-                className={`cursor-pointer px-4 py-3 text-sm ${index === highlighted ? 'bg-surface-2' : ''}`}
+                className={`cursor-pointer px-4 py-3 text-sm ${index === highlighted ? 'bg-accent-soft text-link' : ''}`}
               >
                 <span className="block font-medium">{member.name}</span>
                 <span className="text-muted">
-                  {member.memberNumber} · {member.phoneNumber}
+                  {[member.memberNumber, member.phoneNumber].filter(Boolean).join(' · ')}
                 </span>
               </li>
             ))}
           </ul>
-          {matches.isFetching && (
+          {searching && (
             <p role="status" className="px-4 py-3 text-sm text-muted">
               Searching members…
             </p>
           )}
-          {matches.isError && (
+          {!searching && matches.isError && (
             <p role="alert" className="px-4 py-3 text-sm text-danger">
               Couldn’t load members. Try searching again.
             </p>
           )}
-          {!matches.isFetching && !matches.isError && rows.length === 0 && (
+          {!searching && !matches.isError && rows.length === 0 && (
             <p role="status" className="px-4 py-3 text-sm text-muted">
               No matching approved members.
             </p>

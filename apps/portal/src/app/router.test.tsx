@@ -358,7 +358,11 @@ describe('portal routing', () => {
       mockGet('/api/v1/tenants/t/gyms/g/member-join-link', { code: 'hq-code' }),
       mockGet('/api/v1/tenants/t/gyms/g2/member-join-link', { code: 'north-code' }),
     );
-    const router = renderAt('/b/kandy/members');
+    const router = renderAt('/b/kandy');
+    expect(
+      await screen.findAllByRole('link', { name: 'Members, 2 pending registration requests' }),
+    ).toHaveLength(2);
+    await router.navigate('/b/kandy/members');
     expect(await screen.findByLabelText('2 pending requests')).toBeInTheDocument();
     await router.navigate('/b/kandy/members?branch=g2');
     expect(await screen.findByRole('link', { name: 'Registration requests' })).toHaveAttribute(
@@ -366,6 +370,7 @@ describe('portal routing', () => {
       '/b/kandy/members/requests?branch=g2',
     );
     expect(screen.queryByLabelText('2 pending requests')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Members' })).toHaveLength(2);
     await router.navigate('/b/kandy/members?branch=g');
     expect(await screen.findByLabelText('2 pending requests')).toBeInTheDocument();
   });
@@ -474,7 +479,8 @@ describe('portal routing', () => {
       screen.getByRole('combobox', { name: 'Add subscription member' }),
       'Second',
     );
-    await userEvent.click(await screen.findByRole('option', { name: /Second Member/ }));
+    await screen.findByRole('option', { name: /Second Member/ });
+    await userEvent.keyboard('{ArrowDown}{Enter}');
     expect(screen.getByRole('heading', { name: 'Subscription members (2/2)' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(confirm).not.toHaveAttribute('aria-disabled');
@@ -503,6 +509,44 @@ describe('portal routing', () => {
       externalReference: null,
     });
     expect(screen.getByText('2027-01-01 to 2027-03-31')).toBeInTheDocument();
+  });
+
+  it('lets owners choose a gym directly before entering a payment', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            tenantId: 't',
+            gyms: [
+              { gymId: 'g', gymCode: 'hq', gymName: 'Central', gymStatus: 'active', role: null },
+              { gymId: 'g2', gymCode: 'north', gymName: 'North', gymStatus: 'active', role: null },
+              {
+                gymId: 'g3',
+                gymCode: 'old',
+                gymName: 'Old gym',
+                gymStatus: 'inactive',
+                role: null,
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    server.use(
+      mockGet('/api/v1/tenants/t/gyms/g2/purchase-packages', [
+        { id: 'p', name: 'Monthly', months: 1, price: 4000, maxMembers: 1, version: 1 },
+      ]),
+    );
+    renderAt('/b/kandy/purchases?new=1');
+    const north = await screen.findByRole('button', { name: 'North' });
+    expect(screen.queryByRole('button', { name: 'Old gym' })).not.toBeInTheDocument();
+    await userEvent.click(north);
+    expect(await screen.findByRole('combobox', { name: 'Package' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Back to Home' })).toHaveAttribute(
+      'href',
+      '/b/kandy?branch=g2',
+    );
   });
 
   it('opens payment entry from Home and shows scoped payment history and metrics', async () => {
@@ -560,9 +604,20 @@ describe('portal routing', () => {
     await userEvent.click(screen.getByRole('link', { name: 'View payments' }));
     expect(await screen.findByRole('heading', { name: 'Payments' })).toBeInTheDocument();
     expect(await screen.findByText('Paying Member')).toBeInTheDocument();
+    await userEvent.click(screen.getByText('Paying Member'));
+    expect(screen.getByText('Paying Member').closest('details')).toHaveAttribute('open');
+    expect(screen.getByText('Cashier')).toBeVisible();
     expect(screen.getByText('Total collected')).toBeInTheDocument();
     expect(screen.getByText('Package payments')).toBeInTheDocument();
     expect(filters.some((query) => query.includes('gymId=g'))).toBe(true);
+    await userEvent.click(screen.getByRole('button', { name: 'Today' }));
+    const today = (screen.getByLabelText('Through date') as HTMLInputElement).value;
+    expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(screen.getByLabelText('From date')).toHaveValue(today);
+    await userEvent.click(screen.getByRole('button', { name: 'Month to date' }));
+    expect(screen.getByLabelText('From date')).toHaveValue(today.slice(0, 7) + '-01');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear dates' }));
+    expect(screen.getByLabelText('Through date')).toHaveValue('');
     await userEvent.type(screen.getByLabelText('From date'), '2027-01-01');
     await waitFor(() =>
       expect(filters.some((query) => query.includes('from=2027-01-01'))).toBe(true),

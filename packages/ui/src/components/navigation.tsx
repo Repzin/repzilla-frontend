@@ -100,7 +100,7 @@ export function Dock({
   );
 }
 
-export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'count'>) {
+export function DockItem({ link, icon, label, active, count }: NavItemProps) {
   return renderAs(
     link,
     'relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] px-1 text-[11px] font-medium text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
@@ -119,6 +119,11 @@ export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'coun
       >
         {icon}
       </span>
+      {count !== undefined && (
+        <span className="absolute top-0.5 right-1 z-10 min-w-4 rounded-full bg-warning-soft px-1 text-center text-[11px] leading-4 font-bold text-warning tabular-nums">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
       <span className={cn('relative z-10', active && 'text-(--dock-active-label)')}>{label}</span>
     </>,
     active ? { 'aria-current': 'page' } : {},

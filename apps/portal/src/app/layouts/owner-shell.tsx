@@ -26,6 +26,11 @@ import { useCurrentTenant } from '../guards/tenant-context';
 import { parentPath } from '../parent-path';
 import { useShellStore } from '../stores/shell.store';
 import { useBranchScope } from '../guards/branch-scope';
+import { usePendingMemberJoinCount } from '@repzin/api';
+import {
+  PendingRequestsContext,
+  useRegistrationBranch,
+} from '../../features/members/use-registration-branch';
 import { BranchSelector } from './branch-selector';
 
 function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string {
@@ -38,6 +43,14 @@ function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string 
 export function OwnerShell() {
   const tenant = useCurrentTenant();
   const { branch, branches, search: branchSearch } = useBranchScope();
+  const { eligible, selected } = useRegistrationBranch();
+  const canReadMembers = can(tenant, 'members.read');
+  const pendingRequests = usePendingMemberJoinCount(
+    tenant.tenantId,
+    canReadMembers && tenant.tenantStatus === 'active'
+      ? (selected ? [selected] : eligible).map((gym) => gym.gymId)
+      : [],
+  );
   const session = usePortalSession();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -53,7 +66,11 @@ export function OwnerShell() {
       label: 'Members',
       icon: <ContactRound />,
       end: false,
-      show: can(tenant, 'members.read'),
+      show: canReadMembers,
+      count: pendingRequests || undefined,
+      accessibleName: pendingRequests
+        ? `Members, ${pendingRequests} pending registration ${pendingRequests === 1 ? 'request' : 'requests'}`
+        : undefined,
     },
     {
       to: `${base}/branches`,
@@ -98,7 +115,7 @@ export function OwnerShell() {
     (!tenant.isOwner &&
       ((section.startsWith('/members/') && !branch) ||
         (branches.length > 1 &&
-          ['/members/new', '/members/requests', '/purchases', '/payments'].includes(section))));
+          ['/members/new', '/members/requests', '/payments'].includes(section))));
   const back = parentPath(pathname);
   const isActive = (to: string, end: boolean) => (end ? pathname === to : pathname.startsWith(to));
   const tenants =
@@ -118,9 +135,16 @@ export function OwnerShell() {
           <SidebarItem
             key={item.to}
             label={item.label}
+            count={item.count}
             icon={item.icon}
             active={isActive(item.to, item.end)}
-            link={<NavLink to={item.to + branchSearch} end={item.end} />}
+            link={
+              <NavLink
+                aria-label={item.accessibleName}
+                to={item.to + branchSearch}
+                end={item.end}
+              />
+            }
           />
         ))}
       </Sidebar>
@@ -180,7 +204,9 @@ export function OwnerShell() {
               <BackLink label={back.label} link={<Link to={back.to + branchSearch} />} />
             </div>
           ) : null}
-          <Outlet />
+          <PendingRequestsContext.Provider value={pendingRequests}>
+            <Outlet />
+          </PendingRequestsContext.Provider>
         </main>
       </div>
 
@@ -190,9 +216,16 @@ export function OwnerShell() {
             <DockItem
               key={item.to}
               label={item.label}
+              count={item.count}
               icon={item.icon}
               active={isActive(item.to, item.end)}
-              link={<NavLink to={item.to + branchSearch} end={item.end} />}
+              link={
+                <NavLink
+                  aria-label={item.accessibleName}
+                  to={item.to + branchSearch}
+                  end={item.end}
+                />
+              }
             />
           ))}
         </Dock>
