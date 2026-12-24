@@ -1,4 +1,13 @@
-import { Building2, Home, PanelLeft, Settings, Users } from 'lucide-react';
+import {
+  Building2,
+  ContactRound,
+  Home,
+  Package,
+  CreditCard,
+  PanelLeft,
+  Settings,
+  Users,
+} from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { can, endSession, useAuth, usePortalSession } from '@repzin/auth';
 import {
@@ -39,6 +48,13 @@ export function OwnerShell() {
   const items = [
     { to: base, label: 'Home', icon: <Home />, end: true, show: true },
     {
+      to: `${base}/members`,
+      label: 'Members',
+      icon: <ContactRound />,
+      end: false,
+      show: can(tenant, 'members.read'),
+    },
+    {
       to: `${base}/branches`,
       label: 'Branches',
       icon: <Building2 />,
@@ -51,6 +67,21 @@ export function OwnerShell() {
       icon: <Users />,
       end: false,
       show: can(tenant, 'staff.manage'),
+    },
+    {
+      to: `${base}/payments`,
+      label: 'Payments',
+      icon: <CreditCard />,
+      end: false,
+      show: can(tenant, 'payments.read'),
+    },
+    {
+      to: `${base}/packages`,
+      label: 'Packages',
+      icon: <Package />,
+      end: false,
+      show: can(tenant, 'packages.manage'),
+      desktopOnly: true,
     },
     {
       to: `${base}/settings`,
@@ -153,16 +184,18 @@ export function OwnerShell() {
       </div>
 
       <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm md:hidden">
-        <Dock label="Main, mobile" groupId="owner-dock">
-          {items.map((item) => (
-            <DockItem
-              key={item.to}
-              label={item.label}
-              icon={item.icon}
-              active={isActive(item.to, item.end)}
-              link={<NavLink to={item.to + branchSearch} end={item.end} />}
-            />
-          ))}
+        <Dock label="Main, mobile" groupId="owner-dock" className="overflow-x-auto">
+          {items
+            .filter((item) => !item.desktopOnly)
+            .map((item) => (
+              <DockItem
+                key={item.to}
+                label={item.label}
+                icon={item.icon}
+                active={isActive(item.to, item.end)}
+                link={<NavLink to={item.to + branchSearch} end={item.end} />}
+              />
+            ))}
         </Dock>
       </div>
     </div>

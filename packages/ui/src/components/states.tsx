@@ -69,7 +69,7 @@ export function ErrorState({
         {reference ? (
           <Button
             variant="secondary"
-            onClick={() => void copy(`Reference: ${reference}`)}
+            onClick={() => copy(`Reference: ${reference}`)}
             leadingIcon={copied ? <Check aria-hidden /> : <Copy aria-hidden />}
           >
             {copied ? 'Copied' : 'Copy details'}

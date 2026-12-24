@@ -17,6 +17,7 @@ import { useToastStore } from '@repzin/ui';
 import { BusinessAdminContext, type BusinessAdminContextValue } from './context';
 import { BranchesPage } from './branches/branches-page';
 import { BranchPage } from './branches/branch-page';
+import { MonthlyPackagesPage } from './packages/monthly-packages-page';
 import { SettingsPage } from './settings/settings-page';
 import { StaffListPage } from './staff/staff-list-page';
 import { StaffMemberPage } from './staff/staff-member-page';
@@ -91,6 +92,81 @@ function renderScreen(
 beforeEach(() => {
   configureTestApiClient();
   useToastStore.setState({ toasts: [] });
+});
+
+describe('MonthlyPackagesPage', () => {
+  it('creates and edits a package with its name, duration, price and included members', async () => {
+    const path = `*/api/v1/tenants/${TENANT}/packages`;
+    let packages: {
+      id: string;
+      name: string;
+      maxMembers: number;
+      months: number;
+      price: number;
+      version: number;
+    }[] = [];
+    let sentEdit: unknown;
+    server.use(
+      http.get(path, () => HttpResponse.json(packages)),
+      http.post(path, async ({ request }) => {
+        const values = (await request.json()) as {
+          name: string;
+          maxMembers: number;
+          months: number;
+          price: number;
+        };
+        const item = { id: 'one', ...values, version: 1 };
+        packages = [item];
+        return HttpResponse.json(item, { status: 201 });
+      }),
+      http.patch(`${path}/one`, async ({ request }) => {
+        sentEdit = await request.json();
+        const { name, maxMembers, months, price } = sentEdit as {
+          name: string;
+          maxMembers: number;
+          months: number;
+          price: number;
+        };
+        const item = { id: 'one', name, maxMembers, months, price, version: 2 };
+        packages = [item];
+        return HttpResponse.json(item);
+      }),
+    );
+
+    renderScreen(<MonthlyPackagesPage />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Add package' }));
+    let dialog = within(screen.getByRole('dialog', { name: 'Add package' }));
+    await user.type(dialog.getByLabelText('Package name'), 'Starter');
+    await user.type(dialog.getByLabelText('Duration in months'), '1');
+    expect(dialog.getByLabelText('Included members')).toHaveValue(1);
+    await user.type(dialog.getByLabelText('Price'), '4000');
+    await user.click(dialog.getByRole('button', { name: 'Add package' }));
+    expect(await screen.findByText('1 month · LKR 4,000.00 · 1 member')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /edit 1 month package/i }));
+
+    dialog = within(screen.getByRole('dialog', { name: 'Edit package' }));
+    expect(dialog.getByLabelText('Package name')).toHaveValue('Starter');
+    await user.clear(dialog.getByLabelText('Package name'));
+    await user.type(dialog.getByLabelText('Package name'), 'Quarterly');
+    await user.clear(dialog.getByLabelText('Duration in months'));
+    await user.type(dialog.getByLabelText('Duration in months'), '3');
+    await user.clear(dialog.getByLabelText('Included members'));
+    await user.type(dialog.getByLabelText('Included members'), '2');
+    await user.clear(dialog.getByLabelText('Price'));
+    await user.type(dialog.getByLabelText('Price'), '10,000');
+    await user.click(dialog.getByRole('button', { name: 'Save changes' }));
+
+    expect(await screen.findByText('3 months · LKR 10,000.00 · 2 members')).toBeInTheDocument();
+    expect(screen.getByText('Quarterly')).toBeInTheDocument();
+    expect(sentEdit).toEqual({
+      name: 'Quarterly',
+      maxMembers: 2,
+      months: 3,
+      price: 10000,
+      expectedVersion: 1,
+    });
+  });
 });
 
 describe('SettingsPage', () => {

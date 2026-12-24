@@ -38,7 +38,7 @@ export function SignInPage() {
       </div>
       {message ? <Banner tone="info">{message}</Banner> : null}
       <div className="flex flex-col gap-3">
-        <Button size="lg" block onClick={() => void signIn({ state: { returnTo: '/' } })}>
+        <Button size="lg" block onClick={() => signIn({ state: { returnTo: '/' } })}>
           Continue
         </Button>
       </div>

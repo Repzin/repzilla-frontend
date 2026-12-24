@@ -134,7 +134,7 @@ export function OperatorsPage() {
         <ErrorState
           title="Couldn't load operators"
           message="Check your connection and try again."
-          onRetry={() => void list.refetch()}
+          onRetry={() => list.refetch()}
         />
       ) : list.data.items.length === 0 ? (
         <EmptyState title={q ? `No operators match "${q}"` : 'No operators here'} />

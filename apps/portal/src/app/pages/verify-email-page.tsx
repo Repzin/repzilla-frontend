@@ -52,7 +52,7 @@ export function VerifyEmailPage() {
         </Banner>
       ) : null}
       <div className="flex flex-col gap-3">
-        <Button size="lg" block loading={checking} onClick={() => void refresh()}>
+        <Button size="lg" block loading={checking} onClick={() => refresh()}>
           I&apos;ve verified it
         </Button>
         <Button size="lg" block variant="tonal" onClick={() => endSession('user')}>

@@ -141,7 +141,7 @@ export function BusinessesPage() {
         <ErrorState
           title="Couldn't load businesses"
           message="Check your connection and try again."
-          onRetry={() => void list.refetch()}
+          onRetry={() => list.refetch()}
         />
       ) : rows.length === 0 ? (
         q ? (

@@ -32,8 +32,8 @@ export default function AccountMenuImpl({
           </div>
           {children}
           <ThemeToggle />
-          <Menu.Item asChild onSelect={onSignOut}>
-            <Button variant="dangerTonal" block>
+          <Menu.Item asChild onSelect={(event) => event.preventDefault()}>
+            <Button variant="dangerTonal" block onClick={() => onSignOut()}>
               {signOutLabel}
             </Button>
           </Menu.Item>

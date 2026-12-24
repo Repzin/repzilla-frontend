@@ -1,8 +1,8 @@
 {
   "spec": "spec/repzin-v1.json",
   "infoVersion": "v1",
-  "sha256": "75552a1b3b17820192bec4c98e74920ca0904ab158a3b7eed3224b0a26ea5b22",
-  "backendCommit": "cfc5ba4c2a1f85e02c45d3345da5930616d9bee4",
-  "backendDirty": false,
-  "syncedAt": "2026-12-07T14:18:13.881Z"
+  "sha256": "848bb72ca49eb552851789d7a9545815719d6c2215c278d795c41562b0fdf74c",
+  "backendCommit": "a8415f0d4ae2b63702391cf666a6fed946c9cb9f",
+  "backendDirty": true,
+  "syncedAt": "2026-12-24T15:56:41.159Z"
 }

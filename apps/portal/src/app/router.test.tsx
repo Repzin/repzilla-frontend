@@ -1,5 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -122,6 +124,450 @@ describe('portal routing', () => {
     for (const link of screen.getAllByRole('link', { name: 'Branches' })) {
       expect(link).toHaveAttribute('href', '/b/kandy/branches?branch=g');
     }
+  });
+
+  it('lets a receptionist register at their branch while keeping approval controls hidden', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            tenantId: 't',
+            isOwner: false,
+            permissions: ['members.read', 'members.create'],
+            gyms: [
+              {
+                gymId: 'g',
+                gymCode: 'hq',
+                gymName: 'HQ',
+                gymStatus: 'active',
+                role: 'receptionist',
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    const profile = {
+      id: 'm',
+      memberNumber: 'M-000001',
+      name: 'Sample Member',
+      phoneNumber: null,
+      emergencyPhoneNumber: null,
+      version: 1,
+      registrations: [
+        {
+          id: 'r',
+          gymId: 'g',
+          gymName: 'HQ',
+          status: 'pending',
+          registeredAt: '2026-12-01T08:00:00Z',
+          approvedAt: null,
+          approvedByEmployeeId: null,
+          approvedBy: null,
+          reason: null,
+          enrollmentMethod: 'face',
+          version: 1,
+        },
+      ],
+    };
+    const submitted = vi.fn();
+    server.use(
+      http.post('*/api/v1/tenants/t/members/branches/g/registrations', async ({ request }) => {
+        submitted(await request.json());
+        return HttpResponse.json(profile, { status: 201 });
+      }),
+      mockGet('/api/v1/tenants/t/members', { items: [profile], page: 1, pageSize: 25, total: 1 }),
+      mockGet('/api/v1/tenants/t/members/m', profile),
+      mockGet('/api/v1/tenants/t/gyms/g/member-join-link', {
+        code: 'a844fd81-4de0-4bfc-86a7-d7f38b0b9408',
+      }),
+    );
+    const router = renderAt('/b/kandy/members?branch=g');
+    expect(await screen.findByRole('link', { name: /sample member/i })).toHaveAttribute(
+      'href',
+      '/b/kandy/members/m?branch=g',
+    );
+    expect(screen.getByRole('link', { name: 'Register member' })).toHaveAttribute(
+      'href',
+      '/b/kandy/members/new?branch=g',
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Register member' }));
+    const form = await screen.findByRole('heading', { name: /register member/i });
+    expect(form).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Gym' })).toBeDisabled();
+    expect(screen.getByRole('combobox', { name: 'Gym' })).toHaveValue('g');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Full name' }), 'Sample Member');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Mobile number' }), '0700000000');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Emergency contact phone' }),
+      '0110000000',
+    );
+    expect(screen.queryByRole('combobox', { name: 'Enrollment method' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/b/kandy/members/m'));
+    expect(submitted).toHaveBeenCalledExactlyOnceWith({
+      name: 'Sample Member',
+      phoneNumber: '+94700000000',
+      emergencyPhoneNumber: '0110000000',
+    });
+    expect(await screen.findByRole('heading', { name: /sample member/i })).toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Registration action' })).not.toBeInTheDocument();
+  });
+
+  it('selects the owner’s only active gym automatically', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            gyms: [{ gymId: 'g', gymCode: 'hq', gymName: 'HQ', gymStatus: 'active', role: null }],
+          }),
+        ],
+      }),
+    );
+    renderAt('/b/kandy/members/new');
+    const gym = await screen.findByRole('combobox', { name: 'Gym' });
+    expect(gym).toHaveValue('g');
+    expect(gym).toBeEnabled();
+  });
+
+  it('allows anonymous applicants to skip optional details and submit to the linked gym', async () => {
+    sdk.user = null;
+    const submitted = vi.fn();
+    const code = 'a844fd81-4de0-4bfc-86a7-d7f38b0b9408';
+    server.use(
+      mockGet(`/api/v1/member-join/${code}`, {
+        gymName: 'Kandy Central',
+        tenantName: 'Kandy Lift Club',
+      }),
+      http.post(`*/api/v1/member-join/${code}`, async ({ request }) => {
+        submitted(await request.json());
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    renderAt(`/join/${code}?branch=ignored`);
+    expect(await screen.findByRole('textbox', { name: 'Gym' })).toHaveValue('Kandy Central');
+    expect(screen.getByRole('textbox', { name: 'Gym' })).toHaveAttribute('readonly');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Full name' }), 'Sample Applicant');
+    await userEvent.type(screen.getByRole('textbox', { name: 'Mobile number' }), '0700000000');
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Emergency contact phone' }),
+      '0110000000',
+    );
+    expect(screen.queryByRole('combobox', { name: 'Enrollment method' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByRole('heading', { name: 'Additional information' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Skip and submit' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Registration request sent' }),
+    ).toBeInTheDocument();
+    expect(submitted).toHaveBeenCalledExactlyOnceWith({
+      submissionId: expect.any(String),
+      name: 'Sample Applicant',
+      phoneNumber: '+94700000000',
+      emergencyPhoneNumber: '0110000000',
+      dateOfBirth: null,
+      gender: null,
+      heightCm: null,
+      weightKg: null,
+      website: null,
+    });
+    expect(sdk.signIn).not.toHaveBeenCalled();
+  });
+
+  it('shows the branch registration URL and copies it for staff', async () => {
+    const user = userEvent.setup();
+    const code = 'a844fd81-4de0-4bfc-86a7-d7f38b0b9408';
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            tenantId: 't',
+            isOwner: false,
+            permissions: ['members.create', 'members.read'],
+            gyms: [
+              {
+                gymId: 'g',
+                gymCode: 'hq',
+                gymName: 'HQ',
+                gymStatus: 'active',
+                role: 'receptionist',
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    server.use(
+      mockGet('/api/v1/tenants/t/gyms/g/member-join-link', { code }),
+      mockGet('/api/v1/tenants/t/members', { items: [], page: 1, pageSize: 25, total: 0 }),
+      mockGet('/api/v1/tenants/t/gyms/g/member-join-requests', {
+        items: [],
+        page: 1,
+        pageSize: 25,
+        total: 0,
+      }),
+    );
+    const router = renderAt('/b/kandy/members?branch=g');
+    const url = `${window.location.origin}/join/${code}`;
+    expect(await screen.findByRole('link', { name: url })).toHaveAttribute('href', url);
+    await user.click(screen.getByRole('button', { name: 'Copy link' }));
+    expect(await screen.findByRole('button', { name: 'Link copied' })).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe(url);
+    await router.navigate('/b/kandy/members/requests?branch=g');
+    expect(
+      await screen.findByRole('heading', { name: 'Registration requests' }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText('No pending requests on this page')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Copy link' })).not.toBeInTheDocument();
+  });
+
+  it('shows pending registration counts for all gyms and the selected gym', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            tenantId: 't',
+            gyms: [
+              { gymId: 'g', gymCode: 'hq', gymName: 'HQ', gymStatus: 'active', role: null },
+              { gymId: 'g2', gymCode: 'north', gymName: 'North', gymStatus: 'active', role: null },
+            ],
+          }),
+        ],
+      }),
+    );
+    server.use(
+      mockGet('/api/v1/tenants/t/members', { items: [], page: 1, pageSize: 25, total: 0 }),
+      mockGet('/api/v1/tenants/t/gyms/g/member-join-requests', {
+        items: [],
+        page: 1,
+        pageSize: 25,
+        total: 2,
+      }),
+      mockGet('/api/v1/tenants/t/gyms/g2/member-join-requests', {
+        items: [],
+        page: 1,
+        pageSize: 25,
+        total: 0,
+      }),
+      mockGet('/api/v1/tenants/t/gyms/g/member-join-link', { code: 'hq-code' }),
+      mockGet('/api/v1/tenants/t/gyms/g2/member-join-link', { code: 'north-code' }),
+    );
+    const router = renderAt('/b/kandy/members');
+    expect(await screen.findByLabelText('2 pending requests')).toBeInTheDocument();
+    await router.navigate('/b/kandy/members?branch=g2');
+    expect(await screen.findByRole('link', { name: 'Registration requests' })).toHaveAttribute(
+      'href',
+      '/b/kandy/members/requests?branch=g2',
+    );
+    expect(screen.queryByLabelText('2 pending requests')).not.toBeInTheDocument();
+    await router.navigate('/b/kandy/members?branch=g');
+    expect(await screen.findByLabelText('2 pending requests')).toBeInTheDocument();
+  });
+
+  it('purchases a shared package with searchable members and retries the same interrupted payment', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            tenantId: 't',
+            isOwner: false,
+            permissions: [
+              'members.read',
+              'subscriptions.sell',
+              'payments.collect',
+              'payments.read',
+            ],
+            gyms: [
+              {
+                gymId: 'g',
+                gymCode: 'hq',
+                gymName: 'HQ',
+                gymStatus: 'active',
+                role: 'receptionist',
+              },
+            ],
+          }),
+        ],
+      }),
+    );
+    const one = { id: 'm1', name: 'First Member', memberNumber: 'M-001' };
+    const two = { id: 'm2', name: 'Second Member', memberNumber: 'M-002' };
+    const requests: Record<string, unknown>[] = [];
+    let releaseFirstPayment!: () => void;
+    server.use(
+      mockGet('/api/v1/tenants/t/gyms/g/purchases', { items: [], page: 1, pageSize: 25, total: 0 }),
+      mockGet('/api/v1/tenants/t/gyms/g/purchase-packages', [
+        { id: 'p', name: 'Two members', months: 3, price: 10000, maxMembers: 2, version: 4 },
+      ]),
+      http.get('*/api/v1/tenants/t/members', ({ request }) => {
+        const query = new URL(request.url).searchParams;
+        expect(query.get('gymId')).toBe('g');
+        expect(query.get('status')).toBe('approved');
+        return HttpResponse.json({
+          items: [one, two]
+            .filter((member) =>
+              member.name.toLowerCase().includes((query.get('search') ?? '').toLowerCase()),
+            )
+            .map((member) => ({ ...member, phoneNumber: null })),
+          page: 1,
+          pageSize: 25,
+          total: 2,
+        });
+      }),
+      http.post('*/api/v1/tenants/t/gyms/g/purchases', async ({ request }) => {
+        requests.push((await request.json()) as Record<string, unknown>);
+        if (requests.length === 1) {
+          await new Promise<void>((resolve) => {
+            releaseFirstPayment = resolve;
+          });
+          return HttpResponse.error();
+        }
+        return HttpResponse.json({
+          id: 's',
+          gymId: 'g',
+          packageId: 'p',
+          packageName: 'Two members',
+          months: 3,
+          includedMembers: 2,
+          startsOn: '2027-01-01',
+          endsOn: '2027-04-01',
+          packageVersion: 4,
+          paymentId: 'payment',
+          amount: 10000,
+          paymentMethod: 'cash',
+          externalReference: null,
+          paidAt: '2027-01-01T06:00:00Z',
+          receivedBy: 'Receptionist',
+          payer: one,
+          members: [one, two],
+        });
+      }),
+    );
+    renderAt('/b/kandy/purchases');
+    await userEvent.click(await screen.findByRole('button', { name: 'Purchase package' }));
+    const confirm = await screen.findByRole('button', { name: 'Confirm payment' });
+    expect(confirm).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(confirm);
+    expect(screen.getByRole('alert')).toHaveTextContent('Select a package.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Select a paying member.');
+    expect(screen.getByRole('alert')).toHaveTextContent('Add at least one subscription member.');
+    expect(requests).toHaveLength(0);
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Package' }), 'p');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('Select a package.');
+    const date = screen.getByLabelText('Start date');
+    await userEvent.clear(date);
+    await userEvent.click(confirm);
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter a start date.');
+    expect(requests).toHaveLength(0);
+    await userEvent.type(date, '2027-01-01');
+    await userEvent.type(screen.getByRole('combobox', { name: 'Paying member' }), 'First');
+    await userEvent.click(await screen.findByRole('option', { name: /First Member/ }));
+    expect(screen.getByText('First Member · M-001', { selector: 'span' })).toBeInTheDocument();
+    await userEvent.type(
+      screen.getByRole('combobox', { name: 'Add subscription member' }),
+      'Second',
+    );
+    await userEvent.click(await screen.findByRole('option', { name: /Second Member/ }));
+    expect(screen.getByRole('heading', { name: 'Subscription members (2/2)' })).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(confirm).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(screen.getByRole('button', { name: /Confirm payment/ }));
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute('aria-busy', 'true');
+    await userEvent.click(confirm);
+    expect(requests).toHaveLength(1);
+    releaseFirstPayment();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Retry payment confirmation' }),
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'Package purchased and payment recorded.',
+    );
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toEqual(requests[0]);
+    expect(requests[0]).toMatchObject({
+      packageId: 'p',
+      expectedPackageVersion: 4,
+      payingMemberId: 'm1',
+      memberIds: ['m1', 'm2'],
+      startsOn: '2027-01-01',
+      paymentMethod: 'cash',
+      externalReference: null,
+    });
+    expect(screen.getByText('2027-01-01 to 2027-03-31')).toBeInTheDocument();
+  });
+
+  it('opens payment entry from Home and shows scoped payment history and metrics', async () => {
+    serveMe(
+      me({
+        tenants: [
+          tenant({
+            tenantCode: 'kandy',
+            tenantId: 't',
+            gyms: [{ gymId: 'g', gymCode: 'hq', gymName: 'HQ', gymStatus: 'active', role: null }],
+          }),
+        ],
+      }),
+    );
+    const filters: string[] = [];
+    server.use(
+      http.get('*/api/v1/tenants/t/payments', ({ request }) => {
+        const url = new URL(request.url);
+        filters.push(url.search);
+        const dated = url.searchParams.get('from') === '2027-01-01';
+        return HttpResponse.json({
+          page: 1,
+          pageSize: 25,
+          total: 1,
+          metrics: {
+            paymentCount: 1,
+            totalCollected: dated ? 4000 : 10000,
+            membershipCollected: dated ? 4000 : 10000,
+            registrationFeesCollected: 0,
+          },
+          items: [
+            {
+              id: 'payment-one',
+              subscriptionId: 's',
+              purpose: 'membership',
+              amount: dated ? 4000 : 10000,
+              method: 'cash',
+              externalReference: null,
+              paidAt: '2027-01-02T06:00:00Z',
+              receivedBy: 'Cashier',
+              gymId: 'g',
+              gymName: 'HQ',
+              payer: { id: 'm', name: 'Paying Member', memberNumber: 'M-001' },
+            },
+          ],
+        });
+      }),
+      mockGet('/api/v1/tenants/t/gyms/g/purchase-packages', [
+        { id: 'p', name: 'Monthly', months: 1, price: 4000, maxMembers: 1, version: 1 },
+      ]),
+    );
+    const router = renderAt('/b/kandy?branch=g');
+    const add = await screen.findByRole('link', { name: 'Add payment' });
+    expect(add).toHaveAttribute('href', '/b/kandy/purchases?new=1&branch=g');
+    await userEvent.click(screen.getByRole('link', { name: 'View payments' }));
+    expect(await screen.findByRole('heading', { name: 'Payments' })).toBeInTheDocument();
+    expect(await screen.findByText('Paying Member')).toBeInTheDocument();
+    expect(screen.getByText('Total collected')).toBeInTheDocument();
+    expect(screen.getByText('Package payments')).toBeInTheDocument();
+    expect(filters.some((query) => query.includes('gymId=g'))).toBe(true);
+    await userEvent.type(screen.getByLabelText('From date'), '2027-01-01');
+    await waitFor(() =>
+      expect(filters.some((query) => query.includes('from=2027-01-01'))).toBe(true),
+    );
+    await userEvent.click(screen.getByRole('link', { name: 'Add payment' }));
+    expect(await screen.findByRole('combobox', { name: 'Package' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/b/kandy/purchases');
   });
 
   it('shows the 403 screen to a manager on /staff', async () => {

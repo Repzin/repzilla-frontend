@@ -29,7 +29,7 @@ export function EditApplicationPage() {
       <ErrorState
         title="Couldn't load this business"
         message="Try again in a moment."
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }

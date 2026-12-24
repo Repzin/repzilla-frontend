@@ -60,3 +60,39 @@ export {
   useUpdateEmployeeAccess,
 } from './endpoints/employees';
 export * from './types';
+export {
+  type MemberDto,
+  type RegistrationDto,
+  useChangeMemberRegistrationStatus,
+  useMember,
+  useMemberRegistrationHistory,
+  useMembers,
+  useRegisterExistingMember,
+  useRegisterMember,
+  useUpdateMember,
+} from './endpoints/members';
+export {
+  type MemberJoinRequestDto,
+  useApproveMemberJoin,
+  useMemberJoinLink,
+  useMemberJoinRequests,
+  usePendingMemberJoinCount,
+  usePublicMemberJoinBranch,
+  useSubmitMemberJoin,
+} from './endpoints/member-join';
+export {
+  type MonthlyPackageDto,
+  useCreateMonthlyPackage,
+  useMonthlyPackages,
+  useUpdateMonthlyPackage,
+} from './endpoints/monthly-packages';
+export { useSetGymEnrollmentMethod } from './endpoints/gyms';
+export {
+  type PurchaseDto,
+  type PurchaseMemberDto,
+  type PurchasePackageRequest,
+  usePurchaseOffers,
+  usePurchasePackage,
+  usePurchases,
+} from './endpoints/purchases';
+export { usePayments } from './endpoints/payments';

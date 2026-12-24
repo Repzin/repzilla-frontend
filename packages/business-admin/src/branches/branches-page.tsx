@@ -39,7 +39,7 @@ export function BranchesPage() {
       <ErrorState
         title="Couldn't load branches"
         message="Try again in a moment."
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }
