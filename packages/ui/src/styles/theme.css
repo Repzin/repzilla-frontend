@@ -107,7 +107,7 @@
   --ink-2: #c4c7bf;
   --muted: #8e9288;
   --faint: #4a4d46;
-  --line: #262823;
+  --line: #373a34;
   --line-strong: #62665c;
   --accent: #b4f522;
   --on-accent: #0c1300;
@@ -172,7 +172,7 @@
   --scrim: rgba(0,0,0,0.6);
   --picker-head: #2a2c27;
   --picker-head-ink: #f1f2ee;
-  --shadow-1: none;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.24);
   --shadow-2: 0 8px 24px rgba(0,0,0,0.5);
   --shadow-3: 0 24px 60px rgba(0,0,0,0.6);
   --ring: 0 0 0 3px rgba(180,245,34,0.55);
@@ -188,7 +188,7 @@
   --ink-2: #3b4232;
   --muted: #62695a;
   --faint: #a3a99a;
-  --line: #e4e6e0;
+  --line: #d5d9cf;
   --line-strong: #868d7c;
   --accent: #b4f522;
   --on-accent: #0c1300;
@@ -253,7 +253,7 @@
   --scrim: rgba(13,16,9,0.32);
   --picker-head: #ece8ff;
   --picker-head-ink: #2b1f6b;
-  --shadow-1: 0 1px 2px rgba(20,24,12,0.04);
+  --shadow-1: 0 1px 2px rgba(20,24,12,0.07);
   --shadow-2: 0 4px 14px rgba(20,24,12,0.08);
   --shadow-3: 0 16px 48px rgba(20,24,12,0.14);
   --ring: 0 0 0 3px rgba(124,92,240,0.45);
@@ -294,7 +294,7 @@
   --button-secondary-bg-hover: var(--surface-2);
   --button-secondary-border-hover: var(--ink);
   --button-tonal-bg: var(--surface-2);
-  --button-tonal-border: transparent;
+  --button-tonal-border: #41453c;
   --button-tonal-label: var(--ink);
   --button-tonal-bg-hover: var(--surface-3);
   --button-tonal-accent-border: var(--accent-line);
@@ -373,7 +373,7 @@
 :root,
 [data-theme="dark"] {
   --button-tonal-bg: var(--surface-2);
-  --button-tonal-border: transparent;
+  --button-tonal-border: #41453c;
   --button-tonal-bg-hover: var(--surface-3);
   --tab-indicator: var(--accent);
   --seg-thumb: var(--surface-3);

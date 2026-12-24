@@ -46,9 +46,9 @@ export function SidebarItem({ link, icon, label, active, count }: NavItemProps) 
   return renderAs(
     link,
     cn(
-      'relative flex h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-(--nav-label) transition-colors duration-(--dur-base) hover:bg-(--nav-bg-hover) [&_svg]:size-5',
+      'relative flex h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-(--nav-label) transition-colors duration-(--dur-base) hover:bg-(--nav-bg-hover) hover:inset-ring hover:inset-ring-current/10 [&_svg]:size-5',
       active &&
-        'bg-(--nav-bg-active) font-semibold text-(--nav-label-active) hover:bg-(--nav-bg-active)',
+        'inset-ring inset-ring-current/15 bg-(--nav-bg-active) font-semibold text-(--nav-label-active) hover:bg-(--nav-bg-active)',
     ),
     <>
       <span
@@ -89,7 +89,7 @@ export function Dock({
       <nav
         aria-label={label}
         className={cn(
-          'rz-material flex items-center justify-start gap-1 overflow-x-auto rounded-dialog bg-(--dock-bg) p-1.5 shadow-[var(--shadow-3),inset_0_0_0_1px_rgba(255,255,255,0.06)] backdrop-blur-xl',
+          'rz-material flex items-center justify-start gap-1 overflow-x-auto rounded-dialog bg-(--dock-bg) p-1.5 shadow-[var(--shadow-3),inset_0_0_0_1px_rgba(255,255,255,0.15)] backdrop-blur-xl',
           'mb-[env(safe-area-inset-bottom)]',
           className,
         )}
@@ -109,7 +109,7 @@ export function DockItem({ link, icon, label, active, count }: NavItemProps) {
         <m.span
           layoutId="dock-pill"
           aria-hidden
-          className="absolute inset-0 rounded-[14px] bg-(--dock-active-bg)"
+          className="absolute inset-0 rounded-[14px] bg-(--dock-active-bg) inset-ring inset-ring-current/15"
           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
         />
       ) : null}

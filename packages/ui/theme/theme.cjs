@@ -24,7 +24,7 @@ const colors = [
     'Helper text, captions, the grey half of two-tone headlines. ≥4.5:1 on canvas and surface.',
   ],
   ['faint', '#4a4d46', '#a3a99a', 'Decoration only: chevrons, disabled glyphs.'],
-  ['line', '#262823', '#e4e6e0', 'Hairline card outlines and inset list separators.'],
+  ['line', '#373a34', '#d5d9cf', 'Hairline card outlines and inset list separators.'],
   [
     'line-strong',
     '#62665c',
@@ -151,7 +151,12 @@ const colors = [
   ['picker-head-ink', '#f1f2ee', '#2b1f6b', 'Text on the picker header.'],
 ];
 const shadows = [
-  ['shadow-1', 'none', '0 1px 2px rgba(20,24,12,0.04)', 'Cards. Night uses hairlines only.'],
+  [
+    'shadow-1',
+    '0 1px 2px rgba(0,0,0,0.24)',
+    '0 1px 2px rgba(20,24,12,0.07)',
+    'Soft lower edge on cards and controls.',
+  ],
   [
     'shadow-2',
     '0 8px 24px rgba(0,0,0,0.5)',
@@ -233,7 +238,7 @@ const comp = [
   ['button-secondary-border-hover', v('ink')],
   // Light surfaces are almost one shade, so Day gets a clearer fill plus a hairline.
   ['button-tonal-bg', v('surface-2'), undefined, '#e7e9e1'],
-  ['button-tonal-border', 'transparent', undefined, '#c4c9b8'],
+  ['button-tonal-border', '#41453c', undefined, '#c4c9b8'],
   ['button-tonal-label', v('ink')],
   ['button-tonal-bg-hover', v('surface-3'), undefined, '#dadecf'],
   ['button-tonal-accent-border', v('accent-line')],

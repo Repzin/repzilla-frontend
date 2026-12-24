@@ -240,15 +240,27 @@ export function StaffListPage() {
         </Table>
       ) : (
         <ListGroup>
-          {rows.map((e) => (
-            <ListRow
-              key={e.id}
-              link={<Link to={personPath(e.id)} />}
-              title={e.name}
-              subtitle={roleSummary(e)}
-              trailing={<Row e={e} />}
-            />
-          ))}
+          {rows.map((employee) => {
+            const info = statusInfo(employee);
+            return (
+              <ListRow
+                key={employee.id}
+                link={<Link to={personPath(employee.id)} />}
+                title={
+                  <span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <span className="min-w-0 [overflow-wrap:anywhere]">{employee.name}</span>
+                    <StatusBadge tone={info.tone}>{info.label}</StatusBadge>
+                  </span>
+                }
+                subtitle={
+                  <span className="mt-1 block [overflow-wrap:anywhere]">
+                    {roleSummary(employee)}
+                    {info.note && <span className="mt-1 block text-xs">{info.note}</span>}
+                  </span>
+                }
+              />
+            );
+          })}
         </ListGroup>
       )}
 

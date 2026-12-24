@@ -42,11 +42,11 @@ export function TextArea({
         }}
         className={cn(
           'min-h-26 w-full resize-y rounded-(--input-radius) bg-(--input-bg) px-3.5 py-3 text-base leading-normal text-ink',
-          'shadow-[inset_0_0_0_1px_var(--input-border)] outline-0 transition-shadow duration-(--dur-base)',
-          'placeholder:text-(--input-placeholder) hover:shadow-[inset_0_0_0_1px_var(--input-border-focus)]',
+          'shadow-[inset_0_0_0_1px_var(--input-border),inset_0_2px_3px_rgba(0,0,0,0.06)] outline-0 transition-shadow duration-(--dur-base)',
+          'placeholder:text-(--input-placeholder) hover:shadow-[inset_0_0_0_1px_var(--input-border-focus),inset_0_2px_3px_rgba(0,0,0,0.06)]',
           'focus-visible:shadow-[inset_0_0_0_2px_var(--input-border-focus),var(--focus-ring)]',
           error && 'shadow-[inset_0_0_0_2px_var(--danger)]',
-          readOnly && 'bg-(--input-readonly-bg) shadow-none',
+          readOnly && 'bg-(--input-readonly-bg) shadow-[inset_0_0_0_1px_var(--line)]',
           className,
         )}
       />

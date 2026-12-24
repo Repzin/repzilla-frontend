@@ -60,7 +60,7 @@ export function MiniStat({
   return (
     <div
       className={cn(
-        'flex flex-col gap-0.5 rounded-control bg-surface-2 px-2 py-3 text-center',
+        'flex flex-col gap-0.5 rounded-control bg-surface-2 inset-ring inset-ring-line px-2 py-3 text-center',
         className,
       )}
     >
