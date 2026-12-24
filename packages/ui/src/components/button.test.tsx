@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '@repzin/test-utils';
@@ -40,6 +40,36 @@ describe('Button', () => {
       </Button>,
     );
     expect(screen.getByRole('link', { name: 'Go' })).toHaveAttribute('href', '/x');
+  });
+
+  it('shows a spinner and blocks repeat clicks until an async action settles', async () => {
+    let finish!: () => void;
+    const onClick = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(<Button onClick={onClick}>Copy link</Button>);
+    const button = screen.getByRole('button', { name: 'Copy link' });
+    await userEvent.click(button);
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    expect(button).toBeDisabled();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      finish();
+    });
+    expect(button).toBeEnabled();
+    expect(button).not.toHaveAttribute('aria-busy');
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    button.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      finish();
+    });
   });
 });
 

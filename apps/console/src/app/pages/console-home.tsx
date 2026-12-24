@@ -59,7 +59,7 @@ export function ConsoleHome() {
         title={greeting()}
         dim={waiting === undefined ? undefined : `${waiting} to review.`}
         actions={
-          <Button className="max-md:hidden" onClick={() => void navigate('/businesses/new')}>
+          <Button className="max-md:hidden" onClick={() => navigate('/businesses/new')}>
             <Plus aria-hidden /> New business
           </Button>
         }
@@ -69,7 +69,7 @@ export function ConsoleHome() {
         <ErrorState
           title="Couldn't load the counts"
           message="Showing — until it loads."
-          onRetry={() => void counts.refetch()}
+          onRetry={() => counts.refetch()}
         />
       ) : null}
 
@@ -129,7 +129,7 @@ export function ConsoleHome() {
       <Fab
         label="New business"
         className="fixed right-5 bottom-24 md:hidden"
-        onClick={() => void navigate('/businesses/new')}
+        onClick={() => navigate('/businesses/new')}
       >
         <Plus />
       </Fab>

@@ -111,7 +111,7 @@ export function StatusPage() {
       <Banner tone="info">
         Spotted a mistake? Our team can fix it during review. Contact {support}
       </Banner>
-      <Button size="lg" block loading={isFetching} onClick={() => void refetch()}>
+      <Button size="lg" block loading={isFetching} onClick={() => refetch()}>
         Check again
       </Button>
       <Button size="lg" block variant="ghost" onClick={() => endSession('user')}>

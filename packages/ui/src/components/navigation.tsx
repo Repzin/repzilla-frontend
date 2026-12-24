@@ -20,7 +20,7 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'flex w-(--sidebar-w) shrink-0 flex-col gap-0.5 bg-(--card-bg) px-3 py-5 shadow-[inset_-1px_0_0_var(--line)]',
+        'sticky top-0 flex h-dvh w-(--sidebar-w) shrink-0 flex-col gap-0.5 self-start overflow-y-auto overscroll-contain bg-(--card-bg) px-3 py-5 shadow-[inset_-1px_0_0_var(--line)]',
         className,
       )}
     >

@@ -20,6 +20,11 @@ describe('time utilities', () => {
     expect(formatDateTime(instant)).toContain('5 Dec 2026');
   });
 
+  it('changes the Sri Lankan calendar day at 18:30 UTC', () => {
+    expect(formatDate(asInstant('2026-12-31T18:29:59Z'))).toBe('31 Dec 2026');
+    expect(formatDate(asInstant('2026-12-31T18:30:00Z'))).toBe('1 Jan 2027');
+  });
+
   it('rejects invalid instants and calendar dates', () => {
     expect(() => asInstant('2026-12-04')).toThrow();
     expect(() => asInstant('not-a-date')).toThrow();

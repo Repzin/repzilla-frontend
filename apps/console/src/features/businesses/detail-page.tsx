@@ -49,7 +49,7 @@ export function BusinessDetailPage() {
           message={
             missing ? 'It may have been removed, or the link is wrong.' : 'Try again in a moment.'
           }
-          {...(missing ? {} : { onRetry: () => void query.refetch() })}
+          {...(missing ? {} : { onRetry: () => query.refetch() })}
         />
       </div>
     );

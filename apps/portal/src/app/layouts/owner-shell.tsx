@@ -1,4 +1,13 @@
-import { Building2, Home, PanelLeft, Settings, Users } from 'lucide-react';
+import {
+  Building2,
+  ContactRound,
+  Home,
+  Package,
+  CreditCard,
+  PanelLeft,
+  Settings,
+  Users,
+} from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { can, endSession, useAuth, usePortalSession } from '@repzin/auth';
 import {
@@ -15,6 +24,8 @@ import {
 import { useCurrentTenant } from '../guards/tenant-context';
 import { parentPath } from '../parent-path';
 import { useShellStore } from '../stores/shell.store';
+import { useBranchScope } from '../guards/branch-scope';
+import { BranchSelector } from './branch-selector';
 
 function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string {
   if (isOwner) return 'Owner';
@@ -25,6 +36,7 @@ function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string 
 
 export function OwnerShell() {
   const tenant = useCurrentTenant();
+  const { search: branchSearch } = useBranchScope();
   const session = usePortalSession();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -35,6 +47,13 @@ export function OwnerShell() {
   const base = `/b/${tenant.tenantCode}`;
   const items = [
     { to: base, label: 'Home', icon: <Home />, end: true, show: true },
+    {
+      to: `${base}/members`,
+      label: 'Members',
+      icon: <ContactRound />,
+      end: false,
+      show: can(tenant, 'members.read'),
+    },
     {
       to: `${base}/branches`,
       label: 'Branches',
@@ -48,6 +67,21 @@ export function OwnerShell() {
       icon: <Users />,
       end: false,
       show: can(tenant, 'staff.manage'),
+    },
+    {
+      to: `${base}/payments`,
+      label: 'Payments',
+      icon: <CreditCard />,
+      end: false,
+      show: can(tenant, 'payments.read'),
+    },
+    {
+      to: `${base}/packages`,
+      label: 'Packages',
+      icon: <Package />,
+      end: false,
+      show: can(tenant, 'packages.manage'),
+      desktopOnly: true,
     },
     {
       to: `${base}/settings`,
@@ -80,7 +114,7 @@ export function OwnerShell() {
             label={item.label}
             icon={item.icon}
             active={isActive(item.to, item.end)}
-            link={<NavLink to={item.to} end={item.end} />}
+            link={<NavLink to={item.to + branchSearch} end={item.end} />}
           />
         ))}
       </Sidebar>
@@ -129,12 +163,20 @@ export function OwnerShell() {
             }
           />
         </div>
+        <div className="border-b border-line px-4 py-3 md:px-8">
+          <div className="max-w-sm">
+            <BranchSelector />
+          </div>
+          <p className="mt-2 text-sm text-muted">
+            Settings, branch management and staff apply to the whole business.
+          </p>
+        </div>
         <main
           className={`flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
         >
           {back ? (
             <div className="mb-2">
-              <BackLink label={back.label} link={<Link to={back.to} />} />
+              <BackLink label={back.label} link={<Link to={back.to + branchSearch} />} />
             </div>
           ) : null}
           <Outlet />
@@ -142,16 +184,18 @@ export function OwnerShell() {
       </div>
 
       <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm md:hidden">
-        <Dock label="Main, mobile" groupId="owner-dock">
-          {items.map((item) => (
-            <DockItem
-              key={item.to}
-              label={item.label}
-              icon={item.icon}
-              active={isActive(item.to, item.end)}
-              link={<NavLink to={item.to} end={item.end} />}
-            />
-          ))}
+        <Dock label="Main, mobile" groupId="owner-dock" className="overflow-x-auto">
+          {items
+            .filter((item) => !item.desktopOnly)
+            .map((item) => (
+              <DockItem
+                key={item.to}
+                label={item.label}
+                icon={item.icon}
+                active={isActive(item.to, item.end)}
+                link={<NavLink to={item.to + branchSearch} end={item.end} />}
+              />
+            ))}
         </Dock>
       </div>
     </div>

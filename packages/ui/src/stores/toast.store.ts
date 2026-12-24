@@ -6,13 +6,13 @@ export interface ToastItem {
   id: string;
   tone: ToastTone;
   message: string;
-  action?: { label: string; onAction: () => void } | undefined;
+  action?: { label: string; onAction: () => void | Promise<unknown> } | undefined;
   /** Trace id. "Copy details" copies only this. */
   reference?: string | undefined;
 }
 
 export interface ToastOptions {
-  action?: { label: string; onAction: () => void } | undefined;
+  action?: { label: string; onAction: () => void | Promise<unknown> } | undefined;
   reference?: string | undefined;
 }
 

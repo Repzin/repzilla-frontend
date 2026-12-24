@@ -9,7 +9,7 @@ export interface AccountMenuProps {
   detail?: string | undefined;
   triggerLabel: string;
   signOutLabel: string;
-  onSignOut: () => void;
+  onSignOut: () => void | Promise<void>;
   /** Extra content between the name and the theme switch. */
   children?: ReactNode;
 }

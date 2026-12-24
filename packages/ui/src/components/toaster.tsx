@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
 import { useCopyToClipboard } from '../hooks/use-copy-to-clipboard';
 import { cn } from '../lib/cn';
+import { Button } from './button';
 import { toastDuration, useToastStore, type ToastItem } from '../stores/toast.store';
 
 const ICONS = {
@@ -43,25 +44,29 @@ function ToastCard({ item }: { item: ToastItem }) {
       <Icon aria-hidden className={cn('size-5 shrink-0', className)} />
       <span className="min-w-0 flex-1 py-1">{item.message}</span>
       {item.reference ? (
-        <button
+        <Button
           type="button"
-          onClick={() => void copy(`Reference: ${item.reference}`)}
+          variant="accent"
+          size="sm"
+          onClick={() => copy(`Reference: ${item.reference}`)}
           className="h-8 rounded-inner bg-accent px-3 text-sm font-bold text-on-accent"
         >
           {copied ? 'Copied' : 'Copy details'}
-        </button>
+        </Button>
       ) : null}
       {item.action ? (
-        <button
+        <Button
           type="button"
-          onClick={() => {
-            item.action?.onAction();
+          variant="accent"
+          size="sm"
+          onClick={async () => {
+            await item.action?.onAction();
             dismiss(item.id);
           }}
           className="h-8 rounded-inner bg-accent px-3 text-sm font-bold text-on-accent"
         >
           {item.action.label}
-        </button>
+        </Button>
       ) : null}
       <button
         type="button"

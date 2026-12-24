@@ -24,6 +24,7 @@ import {
 import { useBusinessAdmin } from '../context';
 import { roleSummary } from '../staff/employee-info';
 import { isSuspendedError, useAdminWrite } from '../use-admin-write';
+import { GymEnrollmentMethod } from './gym-enrollment-method';
 import { GymForm } from './gym-form';
 
 export function BranchPage() {
@@ -36,7 +37,7 @@ export function BranchPage() {
       <ErrorState
         title="Couldn't load this branch"
         message="Try again in a moment."
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }
@@ -85,6 +86,7 @@ function Branch({ gym, activeCount }: { gym: GymDto; activeCount: number }) {
           <GymForm key={gym.version} gym={gym} />
         </div>
       </Card>
+      <GymEnrollmentMethod key={gym.version} gym={gym} />
       <BranchStaff gym={gym} />
       <BranchStatus gym={gym} activeCount={activeCount} />
     </div>
@@ -200,7 +202,7 @@ function BranchStatus({ gym, activeCount }: { gym: GymDto; activeCount: number }
             <Button
               variant="tonal"
               loading={setStatus.isPending}
-              onClick={() => void change('activate')}
+              onClick={() => change('activate')}
             >
               Activate branch
             </Button>
@@ -215,7 +217,7 @@ function BranchStatus({ gym, activeCount }: { gym: GymDto; activeCount: number }
         confirmLabel="Deactivate"
         tone="danger"
         pending={setStatus.isPending}
-        onConfirm={() => void change('deactivate')}
+        onConfirm={() => change('deactivate')}
       />
     </Card>
   );

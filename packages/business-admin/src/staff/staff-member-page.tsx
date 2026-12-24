@@ -45,7 +45,7 @@ export function StaffMemberPage({ employeeId }: { employeeId: string }) {
       <ErrorState
         title="Couldn't load this person"
         message="Try again in a moment."
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }
@@ -152,7 +152,7 @@ function Member({ employee }: { employee: EmployeeListItemDto }) {
             <Button
               variant="tonal"
               loading={act.isPending}
-              onClick={() => void run('enable', 'Access restored')}
+              onClick={() => run('enable', 'Access restored')}
             >
               Enable
             </Button>
@@ -161,7 +161,7 @@ function Member({ employee }: { employee: EmployeeListItemDto }) {
             <Button
               variant="tonal"
               loading={act.isPending}
-              onClick={() => void run('resend-invite', 'Invitation sent')}
+              onClick={() => run('resend-invite', 'Invitation sent')}
             >
               Resend invite
             </Button>
@@ -182,7 +182,7 @@ function Member({ employee }: { employee: EmployeeListItemDto }) {
         confirmLabel="Disable"
         tone="danger"
         pending={act.isPending}
-        onConfirm={() => void run('disable', 'Access disabled')}
+        onConfirm={() => run('disable', 'Access disabled')}
       />
       <ConfirmDialog
         open={confirm === 'revoke-invite'}
@@ -192,7 +192,7 @@ function Member({ employee }: { employee: EmployeeListItemDto }) {
         confirmLabel="Revoke"
         tone="danger"
         pending={act.isPending}
-        onConfirm={() => void run('revoke-invite', 'Invitation revoked')}
+        onConfirm={() => run('revoke-invite', 'Invitation revoked')}
       />
     </div>
   );
@@ -249,7 +249,7 @@ function AccessSection({
         error={issue}
       />
       <div>
-        <Button disabled={!changed} loading={update.isPending} onClick={() => void save()}>
+        <Button disabled={!changed} loading={update.isPending} onClick={() => save()}>
           Save access
         </Button>
       </div>

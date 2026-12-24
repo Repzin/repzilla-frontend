@@ -28,7 +28,7 @@ export function markSignedIn(): void {
 export const signedOutReasonKey = (app: 'portal' | 'console') => `repzin.${app}.signedOutReason`;
 
 /** Idempotent: a second call does nothing until the next sign-in. */
-export function endSession(reason: EndReason): void {
+export function endSession(reason: EndReason): void | Promise<void> {
   if (ended || !handlers) return;
   ended = true;
   const { app, queryClient, signOut, channel } = handlers;
@@ -43,5 +43,5 @@ export function endSession(reason: EndReason): void {
     // Storage can be blocked; the banner is a nicety.
   }
   // Ends the WorkOS session for BOTH apps (D-08).
-  void signOut({ returnTo: `${window.location.origin}/sign-in` });
+  return signOut({ returnTo: `${window.location.origin}/sign-in` });
 }

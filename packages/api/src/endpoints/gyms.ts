@@ -69,3 +69,15 @@ export function useSetGymStatus(tenantId: string, gymId: string) {
     onSuccess: after.replace,
   });
 }
+
+export function useSetGymEnrollmentMethod(tenantId: string, gymId: string) {
+  const after = useAfterGymWrite(tenantId);
+  return useMutation({
+    mutationFn: (body: { expectedVersion: number; method: string }) =>
+      call('patch', '/api/v1/tenants/{tenantId}/gyms/{gymId}/enrollment-method', {
+        path: { tenantId, gymId },
+        body,
+      }),
+    onSuccess: after.refetchList,
+  });
+}

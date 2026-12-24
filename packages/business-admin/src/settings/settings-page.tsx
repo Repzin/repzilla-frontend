@@ -54,7 +54,7 @@ export function SettingsPage() {
       <ErrorState
         title="Couldn't load settings"
         message="Try again in a moment."
-        onRetry={() => void query.refetch()}
+        onRetry={() => query.refetch()}
       />
     );
   }

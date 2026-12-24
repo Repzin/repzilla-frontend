@@ -15,11 +15,10 @@ import { RequirePermission } from './guards/require-permission';
 import { RequireTenant } from './guards/require-tenant';
 import { RequireVerified } from './guards/require-verified';
 import { BusinessAdminLayout } from './layouts/business-admin-layout';
-import { OwnerShell } from './layouts/owner-shell';
 
 // Phase 6 pages sit under RequirePermission (owner-only in v1).
 const adminRoutes = (
-  permission: 'tenant.settings.manage' | 'gyms.manage' | 'staff.manage',
+  permission: 'tenant.settings.manage' | 'gyms.manage' | 'staff.manage' | 'packages.manage',
   children: RouteObject[],
 ): RouteObject => ({
   element: <RequirePermission permission={permission} />,
@@ -35,6 +34,12 @@ export const portalRoutes: RouteObject[] = [
       { path: '/sign-in', element: <SignInPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/callback', element: <CallbackPage /> },
+      {
+        path: '/join/:code',
+        ...lazyPage(() =>
+          import('../features/members/public-member-join-page').then((m) => m.PublicMemberJoinPage),
+        ),
+      },
       {
         element: <RequireAuth />,
         children: [
@@ -77,13 +82,77 @@ export const portalRoutes: RouteObject[] = [
                 element: <RequireTenant />,
                 children: [
                   {
-                    element: <OwnerShell />,
+                    ...lazyPage(() => import('./layouts/owner-shell').then((m) => m.OwnerShell)),
                     children: [
                       {
                         index: true,
                         ...lazyPage(() =>
                           import('./pages/tenant-home-page').then((m) => m.TenantHomePage),
                         ),
+                      },
+                      {
+                        element: <RequirePermission permission="members.read" />,
+                        children: [
+                          {
+                            path: 'members',
+                            ...lazyPage(() =>
+                              import('../features/members/members-page').then((m) => m.MembersPage),
+                            ),
+                          },
+                          {
+                            path: 'members/:memberId',
+                            ...lazyPage(() =>
+                              import('../features/members/member-page').then((m) => m.MemberPage),
+                            ),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="members.create" />,
+                        children: [
+                          {
+                            path: 'members/new',
+                            ...lazyPage(() =>
+                              import('../features/members/register-member-page').then(
+                                (m) => m.RegisterMemberPage,
+                              ),
+                            ),
+                          },
+                          {
+                            path: 'members/requests',
+                            ...lazyPage(() =>
+                              import('../features/members/member-join-requests-page').then(
+                                (m) => m.MemberJoinRequestsPage,
+                              ),
+                            ),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="subscriptions.sell" />,
+                        children: [
+                          {
+                            path: 'purchases',
+                            ...lazyPage(() =>
+                              import('../features/purchases/purchases-page').then(
+                                (m) => m.PurchasesPage,
+                              ),
+                            ),
+                          },
+                        ],
+                      },
+                      {
+                        element: <RequirePermission permission="payments.read" />,
+                        children: [
+                          {
+                            path: 'payments',
+                            ...lazyPage(() =>
+                              import('../features/payments/payments-page').then(
+                                (m) => m.PaymentsPage,
+                              ),
+                            ),
+                          },
+                        ],
                       },
                       {
                         element: <BusinessAdminLayout />,
@@ -110,7 +179,17 @@ export const portalRoutes: RouteObject[] = [
                             {
                               path: 'branches/:gymId',
                               ...lazyPage(() =>
-                                import('@repzin/business-admin/screens').then((m) => m.BranchPage),
+                                import('./pages/branch-route').then((m) => m.BranchRoute),
+                              ),
+                            },
+                          ]),
+                          adminRoutes('packages.manage', [
+                            {
+                              path: 'packages',
+                              ...lazyPage(() =>
+                                import('@repzin/business-admin/screens').then(
+                                  (m) => m.MonthlyPackagesPage,
+                                ),
                               ),
                             },
                           ]),

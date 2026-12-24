@@ -179,7 +179,7 @@ export function StaffListPage() {
         <ErrorState
           title="Couldn't load staff"
           message="Check your connection and try again."
-          onRetry={() => void list.refetch()}
+          onRetry={() => list.refetch()}
         />
       ) : rows.length === 0 ? (
         filtered ? (
