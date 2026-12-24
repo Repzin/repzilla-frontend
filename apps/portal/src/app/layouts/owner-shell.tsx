@@ -125,7 +125,7 @@ export function OwnerShell() {
   const personName = tenant.employeeName || user?.firstName || user?.email || 'Account';
 
   return (
-    <div className="flex min-h-dvh bg-canvas text-ink">
+    <div className="rz-workspace flex min-h-dvh bg-canvas text-ink">
       <Sidebar
         label="Main"
         className={collapsed ? 'hidden' : 'hidden md:flex'}
@@ -150,7 +150,7 @@ export function OwnerShell() {
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3 md:px-8">
+        <div className="flex flex-wrap items-center rz-glass rz-glass-header gap-3 px-4 py-3 md:sticky md:top-0 md:z-30 md:px-8">
           <IconButton
             label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
             className="size-9 max-md:hidden [&_svg]:size-[18px]"

@@ -20,7 +20,7 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'sticky top-0 flex h-dvh w-(--sidebar-w) shrink-0 flex-col gap-0.5 self-start overflow-y-auto overscroll-contain bg-(--card-bg) px-3 py-5 shadow-[inset_-1px_0_0_var(--line)]',
+        'rz-glass rz-glass-rail sticky top-0 flex h-dvh w-(--sidebar-w) shrink-0 flex-col gap-0.5 self-start overflow-y-auto overscroll-contain px-3 py-5',
         className,
       )}
     >
@@ -48,7 +48,7 @@ export function SidebarItem({ link, icon, label, active, count }: NavItemProps) 
     cn(
       'relative flex h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-(--nav-label) transition-colors duration-(--dur-base) hover:bg-(--nav-bg-hover) hover:inset-ring hover:inset-ring-current/10 [&_svg]:size-5',
       active &&
-        'inset-ring inset-ring-current/15 bg-(--nav-bg-active) font-semibold text-(--nav-label-active) hover:bg-(--nav-bg-active)',
+        'rz-glass-selection bg-(--nav-bg-active) font-semibold text-(--nav-label-active) hover:bg-(--nav-bg-active)',
     ),
     <>
       <span
@@ -89,7 +89,7 @@ export function Dock({
       <nav
         aria-label={label}
         className={cn(
-          'rz-material flex items-center justify-start gap-1 overflow-x-auto rounded-dialog bg-(--dock-bg) p-1.5 shadow-[var(--shadow-3),inset_0_0_0_1px_rgba(255,255,255,0.15)] backdrop-blur-xl',
+          'rz-glass rz-glass-dock flex items-center justify-start gap-1 overflow-x-auto rounded-[28px] p-1.5',
           'mb-[env(safe-area-inset-bottom)]',
           className,
         )}
@@ -103,13 +103,13 @@ export function Dock({
 export function DockItem({ link, icon, label, active, count }: NavItemProps) {
   return renderAs(
     link,
-    'relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-[14px] px-1 text-[11px] font-medium text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
+    'relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-[22px] px-1 text-[11px] font-medium text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
     <>
       {active ? (
         <m.span
           layoutId="dock-pill"
           aria-hidden
-          className="absolute inset-0 rounded-[14px] bg-(--dock-active-bg) inset-ring inset-ring-current/15"
+          className="rz-glass-selection absolute inset-0 rounded-[22px] bg-(--dock-active-bg)"
           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
         />
       ) : null}

@@ -1,5 +1,5 @@
 import { useContext, useState } from 'react';
-import { ContactRound, Plus, Search } from 'lucide-react';
+import { ClipboardList, ContactRound, Plus, ReceiptText, Search } from 'lucide-react';
 import { Link } from 'react-router';
 import { can } from '@repzin/auth';
 import { useMembers } from '@repzin/api';
@@ -28,28 +28,44 @@ export function MembersPage() {
   const tenant = useCurrentTenant();
   const { branch, invalid, search: branchSearch } = useBranchScope();
   const { eligible, selected, selectedSearch } = useRegistrationBranch();
+  const canRegister = tenant.tenantStatus === 'active' && eligible.length > 0;
   const pendingRequests = useContext(PendingRequestsContext);
   const base = `/b/${tenant.tenantCode}/members`;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Members"
-        actions={
-          tenant.tenantStatus === 'active' && eligible.length > 0 ? (
-            <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageHeader title="Members" />
+        {canRegister && (
+          <>
+            <Button
+              asChild
+              leadingIcon={<Plus />}
+              className="max-lg:px-3 max-lg:text-sm lg:order-last"
+            >
+              <Link to={`${base}/new${selectedSearch}`}>Register member</Link>
+            </Button>
+            <div className="grid w-full grid-flow-col auto-cols-fr gap-2 lg:ml-auto lg:flex lg:w-auto">
               {can(tenant, 'subscriptions.sell') && (
-                <Button asChild variant="tonal">
+                <Button asChild variant="tonal" className="max-lg:px-2 max-lg:text-sm">
                   <Link to={`/b/${tenant.tenantCode}/purchases${selectedSearch}`}>
-                    Package purchases
+                    <ReceiptText aria-hidden className="lg:hidden" />
+                    <span className="lg:hidden" aria-hidden>
+                      Purchases
+                    </span>
+                    <span className="max-lg:sr-only">Package purchases</span>
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="tonal">
+              <Button asChild variant="tonal" className="max-lg:gap-1.5 max-lg:px-2 max-lg:text-sm">
                 <Link to={`${base}/requests${selectedSearch}`}>
-                  Registration requests
+                  <ClipboardList aria-hidden className="lg:hidden" />
+                  <span className="lg:hidden" aria-hidden>
+                    Requests
+                  </span>
+                  <span className="max-lg:sr-only">Registration requests</span>
                   {pendingRequests > 0 && (
                     <span
-                      className="inline-flex min-w-6 items-center justify-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning"
+                      className="inline-flex min-w-5 items-center justify-center rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning"
                       aria-label={`${pendingRequests} pending requests`}
                     >
                       {pendingRequests}
@@ -57,15 +73,11 @@ export function MembersPage() {
                   )}
                 </Link>
               </Button>
-              <Button asChild leadingIcon={<Plus />}>
-                <Link to={`${base}/new${selectedSearch}`}>Register member</Link>
-              </Button>
-            </>
-          ) : null
-        }
-      />
-      {tenant.tenantStatus === 'active' &&
-        eligible.length > 0 &&
+            </div>
+          </>
+        )}
+      </div>
+      {canRegister &&
         (selected ? (
           <MemberJoinLink key={selected.gymId} tenantId={tenant.tenantId} gymId={selected.gymId} />
         ) : (
