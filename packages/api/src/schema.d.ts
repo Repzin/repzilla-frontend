@@ -619,6 +619,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/tenants/{tenantId}/gyms/{gymId}/reverse-relays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registers a reverse relay at the selected tenant branch. */
+        post: operations["CreateReverseRelay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{tenantId}/gyms/{gymId}/terminals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registers a branch terminal, optionally linked to a local relay. */
+        post: operations["CreateTerminal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/tenants/{tenantId}/gyms/{gymId}/terminals/{terminalId}/reverse-relay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assigns, switches or clears the relay for a branch terminal. */
+        put: operations["AssignTerminalRelay"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tenants/counts": {
         parameters: {
             query?: never;
@@ -816,6 +867,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @description Sets the terminal's relay, with explicit null clearing the assignment. */
+        AssignTerminalRelayRequest: {
+            /** Format: uuid */
+            reverseRelayId: null | string;
+            /** Format: int64 */
+            expectedVersion: number;
+        };
         /** @description The desired state and version of the reviewed registration. */
         ChangeRegistrationStatusRequest: {
             /** Format: int64 */
@@ -868,6 +926,18 @@ export interface components {
             ownerEmployeeId: string;
             sentByEmail: boolean;
             existingAccount: boolean;
+        };
+        /** @description Relay label and secret-store reference supplied by the platform operator. */
+        CreateReverseRelayRequest: {
+            name: string;
+            credentialReference: string;
+        };
+        /** @description Device label, hardware serial and optional branch relay. */
+        CreateTerminalRequest: {
+            name: string;
+            terminalSerial: string;
+            /** Format: uuid */
+            reverseRelayId?: null | string;
         };
         /** @description Request payload for editing a provisioning tenant during platform review. */
         EditProvisioningTenantRequest: {
@@ -1246,6 +1316,8 @@ export interface components {
             status: string;
             /** Format: int64 */
             version: number;
+            reverseRelays: components["schemas"]["ReverseRelaySummary"][];
+            terminals: components["schemas"]["TerminalSummary"][];
         };
         PlatformTenantListItemDto: {
             /** Format: uuid */
@@ -1380,6 +1452,12 @@ export interface components {
             employeeId: string;
             employeeName: string;
         };
+        ReverseRelaySummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            serialNumber: string;
+        };
         /** @description Versioned change to the gym's enrollment method. */
         SetGymEnrollmentMethodRequest: {
             /** Format: int64 */
@@ -1474,6 +1552,16 @@ export interface components {
             rejected: number;
             /** Format: int32 */
             total: number;
+        };
+        TerminalSummary: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            terminalSerial: string;
+            /** Format: uuid */
+            reverseRelayId: null | string;
+            /** Format: int64 */
+            version: number;
         };
         /** @description Request payload for updating an employee's owner status and gym assignments. */
         UpdateEmployeeAccessRequest: {
@@ -4849,6 +4937,280 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateReverseRelay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReverseRelayRequest"];
+                "text/json": components["schemas"]["CreateReverseRelayRequest"];
+                "application/*+json": components["schemas"]["CreateReverseRelayRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ReverseRelaySummary"];
+                    "application/json": components["schemas"]["ReverseRelaySummary"];
+                    "text/json": components["schemas"]["ReverseRelaySummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported media type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description An unexpected error occurred */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CreateTerminal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                gymId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTerminalRequest"];
+                "text/json": components["schemas"]["CreateTerminalRequest"];
+                "application/*+json": components["schemas"]["CreateTerminalRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["TerminalSummary"];
+                    "application/json": components["schemas"]["TerminalSummary"];
+                    "text/json": components["schemas"]["TerminalSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported media type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description An unexpected error occurred */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AssignTerminalRelay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                gymId: string;
+                terminalId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignTerminalRelayRequest"];
+                "text/json": components["schemas"]["AssignTerminalRelayRequest"];
+                "application/*+json": components["schemas"]["AssignTerminalRelayRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["TerminalSummary"];
+                    "application/json": components["schemas"]["TerminalSummary"];
+                    "text/json": components["schemas"]["TerminalSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Authentication required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unsupported media type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description An unexpected error occurred */
+            500: {
                 headers: {
                     [name: string]: unknown;
                 };

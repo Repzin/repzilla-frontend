@@ -138,6 +138,8 @@ export function buildPlatformTenantDetail(
         id: '00000000-0000-4000-8000-000000000003',
         gymCode: 'hq',
         gymName: 'Main Branch',
+        reverseRelays: [],
+        terminals: [],
         address: '100 Test Road, Kandy',
         phoneNumber: '+94770000001',
         status: 'active',

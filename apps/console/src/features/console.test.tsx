@@ -217,6 +217,66 @@ describe('console', () => {
   describe('business detail', () => {
     const id = '00000000-0000-4000-8000-000000000001';
 
+    it('copies a new relay serial and assigns an initially unlinked terminal', async () => {
+      const user = userEvent.setup();
+      const detail = buildPlatformTenantDetail();
+      const gym = detail.gyms[0]!;
+      serve({ detail });
+      const root = `*/api/v1/platform/tenants/${id}/gyms/${gym.id}`;
+      const uuid = '00000000-0000-4000-8000-000000000004';
+      const relay = { id: uuid, name: 'Lobby', serialNumber: uuid };
+      const terminal = {
+        id: '00000000-0000-4000-8000-000000000005',
+        name: 'Gate',
+        terminalSerial: '001-A',
+        reverseRelayId: null,
+        version: 1,
+      };
+      const requests: unknown[] = [];
+      server.use(
+        http.post(`${root}/reverse-relays`, async ({ request }) => {
+          requests.push(await request.json());
+          gym.reverseRelays = [relay];
+          return HttpResponse.json(relay, { status: 201 });
+        }),
+        http.post(`${root}/terminals`, async ({ request }) => {
+          requests.push(await request.json());
+          gym.terminals = [terminal];
+          return HttpResponse.json(terminal, { status: 201 });
+        }),
+        http.put(`${root}/terminals/${terminal.id}/reverse-relay`, async ({ request }) => {
+          requests.push(await request.json());
+          const assigned = { ...terminal, reverseRelayId: uuid, version: 2 };
+          gym.terminals = [assigned];
+          return HttpResponse.json(assigned);
+        }),
+      );
+      renderAt(`/businesses/${id}`);
+      const click = async (name: string) => user.click(await screen.findByRole('button', { name }));
+      await click('Add reverse relay');
+      await user.type(screen.getByLabelText('Relay name'), 'Lobby');
+      await user.type(screen.getByLabelText('Credential reference'), 'branch/lobby');
+      await click('Save relay');
+      await click('Copy serial number for Lobby');
+      expect(await navigator.clipboard.readText()).toBe(uuid);
+      await click('Add terminal');
+      await user.type(screen.getByLabelText('Terminal name'), 'Gate');
+      await user.type(screen.getByLabelText('Terminal serial number'), '001-A');
+      await click('Save terminal');
+      await click('Assign relay');
+      await user.selectOptions(
+        screen.getByRole('combobox', { name: 'Reverse relay (optional)' }),
+        uuid,
+      );
+      await click('Save assignment');
+      expect(await screen.findByText('Relay · Lobby')).toBeInTheDocument();
+      expect(requests).toEqual([
+        { name: 'Lobby', credentialReference: 'branch/lobby' },
+        { name: 'Gate', terminalSerial: '001-A', reverseRelayId: null },
+        { expectedVersion: 1, reverseRelayId: uuid },
+      ]);
+    });
+
     it.each([
       ['provisioning', ['Activate', 'Reject', 'Edit application']],
       ['active', ['Suspend']],
