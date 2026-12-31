@@ -47,3 +47,37 @@ See the implementation plans in [docs/local/plans/README.md](docs/local/plans/RE
 ## Release
 
 See [docs/deploy.md](docs/deploy.md) for environments, variables and the deploy checklist, and [docs/endpoint-coverage.md](docs/endpoint-coverage.md) for which screen calls which endpoint.
+
+## Docker
+
+The Dockerfile builds both apps with Node.js, then copies their static files into
+one Nginx image. A single Nginx process serves the portal on port `8080` and the
+console on port `8081`, with SPA fallbacks, security headers and asset caching.
+The two Vite development servers are only needed during development.
+
+From this directory, build and run when ready:
+
+```bash
+docker build -t repzin-frontend \
+  --build-arg VITE_API_ORIGIN=https://api.example.com \
+  --build-arg VITE_WORKOS_CLIENT_ID=client_REPLACEWITHYOURID \
+  --build-arg VITE_WORKOS_API_HOSTNAME=auth.example.com \
+  .
+
+docker run --rm -p 8080:8080 -p 8081:8081 repzin-frontend
+```
+
+Replace the placeholder values before building. `VITE_SUPPORT_EMAIL` is an
+optional build argument. Environment files are excluded from the build context;
+`VITE_*` values are public and must be supplied at build time. Changing runtime
+environment variables with `docker run -e` does not change the compiled apps.
+
+For production, put an HTTPS reverse proxy or load balancer in front: route the
+portal hostname to container port `8080` and the console hostname to port `8081`.
+Both apps stay at `/` on their own origins. Configure both origins in backend CORS
+and their `/callback` URLs in WorkOS, as described in the deployment guide. Browser
+API calls go directly to `VITE_API_ORIGIN`; the Vite `/api` proxy is development
+only. The API URL must be reachable by the user's browser.
+
+`HOSTING_HSTS=1` can be passed as a build argument once HTTPS is configured.
+For local previews only, `CI_PREVIEW=1` permits an `http://localhost` API origin.
