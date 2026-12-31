@@ -1,8 +1,9 @@
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { can, canInGym } from '@repzin/auth';
 import { usePayments } from '@repzin/api';
-import { formatLkr } from '@repzin/lib';
+import { formatLkr, todayInColombo } from '@repzin/lib';
 import {
   Button,
   Card,
@@ -19,6 +20,7 @@ import {
   Tr,
   Th,
   Td,
+  useMediaQuery,
 } from '@repzin/ui';
 import { useCurrentTenant } from '../../app/guards/tenant-context';
 import { useBranchScope } from '../../app/guards/branch-scope';
@@ -42,6 +44,11 @@ export function PaymentsPage() {
   const selected = branch ?? (!tenant.isOwner && eligible.length === 1 ? eligible[0] : null);
   const [from, setFrom] = useState('');
   const [through, setThrough] = useState('');
+  function setRange(range: 'today' | 'month' | 'all') {
+    const today = todayInColombo();
+    setFrom(range === 'all' ? '' : range === 'today' ? today : today.slice(0, 7) + '-01');
+    setThrough(range === 'all' ? '' : today);
+  }
   const ready = !invalid && (tenant.isOwner || !!selected);
   const canAdd =
     tenant.tenantStatus === 'active' &&
@@ -59,7 +66,7 @@ export function PaymentsPage() {
           canAdd ? (
             <Button asChild>
               <Link
-                to={`/b/${tenant.tenantCode}/purchases?new=1${selected ? `&branch=${selected.gymId}` : ''}`}
+                to={`/b/${tenant.tenantCode}/purchases?new=1&from=payments${selected ? `&branch=${selected.gymId}` : ''}`}
               >
                 Add payment
               </Link>
@@ -67,7 +74,7 @@ export function PaymentsPage() {
           ) : null
         }
       />
-      <div className="grid max-w-3xl gap-3 sm:grid-cols-3">
+      <div className="grid gap-4 rounded-card border border-line bg-surface p-4 sm:grid-cols-3">
         <Select
           label="Gym"
           value={selected?.gymId ?? ''}
@@ -93,6 +100,19 @@ export function PaymentsPage() {
           value={through}
           onChange={(event) => setThrough(event.currentTarget.value)}
         />
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
+          <Button size="sm" variant="tonal" onClick={() => setRange('today')}>
+            Today
+          </Button>
+          <Button size="sm" variant="tonal" onClick={() => setRange('month')}>
+            Month to date
+          </Button>
+          {(from || through) && (
+            <Button size="sm" variant="ghost" onClick={() => setRange('all')}>
+              Clear dates
+            </Button>
+          )}
+        </div>
       </div>
       {!ready ? (
         <EmptyState
@@ -128,6 +148,7 @@ function PaymentHistory({
   through: string;
 }) {
   const [page, setPage] = useState(1);
+  const wide = useMediaQuery('(min-width: 1152px)');
   const query = usePayments(tenantId, { gymId, from, through, page }, true);
   if (query.isPending) return <Skeleton className="h-48" />;
   if (query.isError)
@@ -143,7 +164,7 @@ function PaymentHistory({
 
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Metric label="Total collected" value={formatLkr(metrics.totalCollected)} />
         <Metric label="Payments" value={String(metrics.paymentCount)} />
         <Metric label="Package payments" value={formatLkr(metrics.membershipCollected)} />
@@ -151,8 +172,57 @@ function PaymentHistory({
       </div>
       {items.length === 0 ? (
         <EmptyState title="No payments found" />
+      ) : !wide ? (
+        <ul className="divide-y divide-line rounded-card border border-line bg-surface">
+          {items.map((payment) => (
+            <li key={payment.id}>
+              <details className="group">
+                <summary className="flex cursor-pointer items-center gap-3 px-4 py-3 hover:bg-surface-2 [&::-webkit-details-marker]:hidden">
+                  <span className="min-w-0 flex-1">
+                    <span className="block break-words font-semibold">{payment.payer.name}</span>
+                    <span className="block text-xs text-muted">
+                      {dates.format(new Date(payment.paidAt))}
+                    </span>
+                  </span>
+                  <span className="text-right text-sm">
+                    <span className="block font-semibold tabular-nums">
+                      {formatLkr(payment.amount)}
+                    </span>
+                    <span className="text-muted">{methods[payment.method] ?? payment.method}</span>
+                  </span>
+                  <ChevronDown
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted group-open:rotate-180"
+                  />
+                </summary>
+                <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 bg-surface-2 px-4 py-3 text-sm [&_dt]:text-muted [&_dd]:break-words">
+                  <dt>Member number</dt>
+                  <dd>{payment.payer.memberNumber}</dd>
+                  <dt>Purpose</dt>
+                  <dd>
+                    {payment.purpose === 'membership' ? 'Package purchase' : 'Registration fee'}
+                  </dd>
+                  {!gymId && (
+                    <>
+                      <dt>Gym</dt>
+                      <dd>{payment.gymName ?? 'Unassigned'}</dd>
+                    </>
+                  )}
+                  <dt>Received by</dt>
+                  <dd>{payment.receivedBy}</dd>
+                  {payment.externalReference && (
+                    <>
+                      <dt>Reference</dt>
+                      <dd>{payment.externalReference}</dd>
+                    </>
+                  )}
+                </dl>
+              </details>
+            </li>
+          ))}
+        </ul>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-card border border-line">
           <Table>
             <THead>
               <Tr>
@@ -161,7 +231,7 @@ function PaymentHistory({
                 <Th>Purpose</Th>
                 <Th>Amount</Th>
                 <Th>Method</Th>
-                <Th>Gym</Th>
+                {!gymId && <Th>Gym</Th>}
                 <Th>Received by</Th>
                 <Th>Reference</Th>
               </Tr>
@@ -177,13 +247,14 @@ function PaymentHistory({
                   <Td>
                     {payment.purpose === 'membership' ? 'Package purchase' : 'Registration fee'}
                   </Td>
-                  <Td>{formatLkr(payment.amount)}</Td>
+                  <Td className="font-semibold whitespace-nowrap tabular-nums">
+                    {formatLkr(payment.amount)}
+                  </Td>
                   <Td>{methods[payment.method] ?? payment.method}</Td>
-                  <Td>{payment.gymName ?? 'Unassigned'}</Td>
+                  {!gymId && <Td>{payment.gymName ?? 'Unassigned'}</Td>}
                   <Td>{payment.receivedBy}</Td>
                   <Td>
                     <span className="block">{payment.externalReference ?? '—'}</span>
-                    <span className="text-xs text-muted">{payment.id}</span>
                   </Td>
                 </Tr>
               ))}
@@ -209,9 +280,11 @@ function PaymentHistory({
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <Card>
+    <Card className="min-w-0 p-3">
       <p className="text-sm text-muted">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p>
+      <p className="mt-1 text-base font-bold tracking-tight tabular-nums [overflow-wrap:anywhere] sm:text-xl">
+        {value}
+      </p>
     </Card>
   );
 }

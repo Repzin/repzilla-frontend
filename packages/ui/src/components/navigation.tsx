@@ -20,12 +20,12 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        'sticky top-0 flex h-dvh w-(--sidebar-w) shrink-0 flex-col gap-0.5 self-start overflow-y-auto overscroll-contain bg-(--card-bg) px-3 py-5 shadow-[inset_-1px_0_0_var(--line)]',
+        'rz-glass rz-glass-rail sticky top-0 flex h-dvh w-(--sidebar-w) shrink-0 flex-col gap-0.5 self-start overflow-y-auto overscroll-contain px-3 py-5',
         className,
       )}
     >
-      {header ? <div className="mb-4 px-3">{header}</div> : null}
-      <nav aria-label={label} className="flex flex-col gap-0.5">
+      {header ? <div className="mb-5 border-b border-line px-3 pb-5">{header}</div> : null}
+      <nav aria-label={label} className="flex flex-col gap-1">
         {children}
       </nav>
       {footer ? <div className="mt-auto px-1 pt-4">{footer}</div> : null}
@@ -46,9 +46,9 @@ export function SidebarItem({ link, icon, label, active, count }: NavItemProps) 
   return renderAs(
     link,
     cn(
-      'relative flex h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-(--nav-label) transition-colors duration-(--dur-base) hover:bg-(--nav-bg-hover) [&_svg]:size-5',
+      'relative flex h-11 items-center gap-3 rounded-control px-3 text-[15px] font-medium text-(--nav-label) transition-colors duration-(--dur-base) hover:bg-(--nav-bg-hover) hover:inset-ring hover:inset-ring-current/10 [&_svg]:size-5',
       active &&
-        'bg-(--nav-bg-active) font-semibold text-(--nav-label-active) hover:bg-(--nav-bg-active)',
+        'rz-glass-selection bg-(--nav-bg-active) font-semibold text-(--nav-label-active) hover:bg-(--nav-bg-active)',
     ),
     <>
       <span
@@ -89,7 +89,7 @@ export function Dock({
       <nav
         aria-label={label}
         className={cn(
-          'rz-material flex items-center justify-around gap-1 rounded-dialog bg-(--dock-bg) p-1.5 shadow-[var(--shadow-3),inset_0_0_0_1px_rgba(255,255,255,0.06)] backdrop-blur-xl',
+          'rz-glass rz-glass-dock flex items-center justify-start gap-1 overflow-x-auto rounded-[28px] p-1.5',
           'mb-[env(safe-area-inset-bottom)]',
           className,
         )}
@@ -100,16 +100,16 @@ export function Dock({
   );
 }
 
-export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'count'>) {
+export function DockItem({ link, icon, label, active, count }: NavItemProps) {
   return renderAs(
     link,
-    'relative flex h-12 min-w-12 items-center justify-center gap-2 rounded-[14px] px-3.5 text-[15px] font-semibold text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
+    'relative flex h-14 min-w-16 flex-1 flex-col items-center justify-center gap-1 rounded-[22px] px-1 text-[11px] font-medium text-(--dock-icon) transition-colors duration-(--dur-base) hover:text-white [&_svg]:size-[22px]',
     <>
       {active ? (
         <m.span
           layoutId="dock-pill"
           aria-hidden
-          className="absolute inset-0 rounded-[14px] bg-(--dock-active-bg)"
+          className="rz-glass-selection absolute inset-0 rounded-[22px] bg-(--dock-active-bg)"
           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
         />
       ) : null}
@@ -119,9 +119,12 @@ export function DockItem({ link, icon, label, active }: Omit<NavItemProps, 'coun
       >
         {icon}
       </span>
-      <span className={cn('relative z-10', active ? 'text-(--dock-active-label)' : 'sr-only')}>
-        {label}
-      </span>
+      {count !== undefined && (
+        <span className="absolute top-0.5 right-1 z-10 min-w-4 rounded-full bg-warning-soft px-1 text-center text-[11px] leading-4 font-bold text-warning tabular-nums">
+          {count > 99 ? '99+' : count}
+        </span>
+      )}
+      <span className={cn('relative z-10', active && 'text-(--dock-active-label)')}>{label}</span>
     </>,
     active ? { 'aria-current': 'page' } : {},
   );
@@ -139,7 +142,7 @@ export function Fab({
       aria-label={label}
       {...rest}
       className={cn(
-        'inline-flex size-(--fab) items-center justify-center rounded-round bg-(--button-primary-bg) text-(--button-primary-label) shadow-raised transition-[transform,background-color] duration-(--dur-base) hover:-translate-y-0.5 hover:bg-(--button-primary-bg-hover) hover:text-(--button-primary-label-hover) active:scale-95 [&_svg]:size-6',
+        'inline-flex size-(--fab) items-center justify-center rounded-round bg-(--button-primary-bg) text-(--button-primary-label) shadow-raised transition-[background-color] duration-(--dur-base) hover:bg-(--button-primary-bg-hover) hover:text-(--button-primary-label-hover) [&_svg]:size-6',
         className,
       )}
     >

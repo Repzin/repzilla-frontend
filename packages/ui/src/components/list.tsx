@@ -8,7 +8,7 @@ export function ListGroup({ className, ...rest }: ComponentProps<'ul'>) {
     <ul
       {...rest}
       className={cn(
-        'overflow-hidden rounded-(--card-radius) bg-(--card-bg) shadow-[inset_0_0_0_1px_var(--card-border),var(--card-shadow)]',
+        'overflow-hidden rounded-card border border-line bg-surface shadow-card',
         className,
       )}
     />
@@ -27,7 +27,7 @@ export interface ListRowProps extends Omit<ComponentProps<'li'>, 'title' | 'onCl
 }
 
 const rowClass =
-  'flex min-h-(--list-row-h) w-full items-center gap-3 px-4 py-2.5 text-left text-ink transition-colors duration-(--dur-base)';
+  'flex min-h-(--list-row-h) w-full items-center gap-3 px-4 py-3.5 text-left text-ink transition-colors duration-(--dur-base)';
 
 export function ListRow({
   leading,
@@ -44,7 +44,7 @@ export function ListRow({
     <>
       {leading ? <span className="shrink-0 text-ink-2 [&_svg]:size-[22px]">{leading}</span> : null}
       <span className="min-w-0 flex-1">
-        <span className="block text-base font-medium">{title}</span>
+        <span className="block break-words text-[15px] font-semibold">{title}</span>
         {subtitle ? <span className="block text-[13px] text-muted">{subtitle}</span> : null}
       </span>
       {trailing ? <span className="shrink-0 text-[15px] text-ink-2">{trailing}</span> : null}

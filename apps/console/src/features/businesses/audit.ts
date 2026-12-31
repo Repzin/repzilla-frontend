@@ -3,6 +3,8 @@ import type { StatusTone } from '@repzin/ui';
 const ENTITY: Record<string, string> = {
   tenant: 'Business',
   gym: 'Branch',
+  reverse_relay: 'Reverse relay',
+  terminal: 'Terminal',
   employee: 'Staff member',
   operator: 'Operator',
 };

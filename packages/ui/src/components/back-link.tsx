@@ -12,10 +12,7 @@ export function BackLink({ link, label }: { link: ReactNode; label: string }) {
     link,
     'group -ml-2 inline-flex h-9 w-fit items-center gap-1.5 rounded-control px-2 text-sm font-semibold text-ink transition-colors hover:bg-(--button-tonal-bg) hover:shadow-[inset_0_0_0_1px_var(--button-tonal-border)]',
     <>
-      <ArrowLeft
-        aria-hidden
-        className="size-4 transition-transform duration-(--dur-base) group-hover:-translate-x-0.5"
-      />
+      <ArrowLeft aria-hidden className="size-4" />
       <span>{label}</span>
     </>,
     { 'aria-label': `Back to ${label}` },

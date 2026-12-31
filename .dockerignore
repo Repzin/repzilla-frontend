@@ -1,0 +1,14 @@
+.git
+**/node_modules
+**/dist
+**/dist-sourcemaps
+**/.env
+**/.env.*
+**/env.local
+**/*.log
+.npm
+coverage
+playwright-report
+test-results
+ui-screenshots
+docker/generated

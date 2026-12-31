@@ -24,7 +24,7 @@ export default function AccountMenuImpl({
         <Menu.Content
           align="end"
           sideOffset={8}
-          className="z-50 flex w-72 flex-col gap-3 rounded-card bg-surface p-4 shadow-[var(--shadow-3),inset_0_0_0_1px_var(--line)]"
+          className="rz-glass rz-glass-popover z-50 flex w-72 flex-col gap-3 rounded-dialog p-4"
         >
           <div className="min-w-0">
             <p className="truncate text-base font-semibold">{name}</p>

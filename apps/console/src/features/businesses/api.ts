@@ -176,3 +176,77 @@ export function useCreateTenant() {
 }
 
 export type { TenantStatusCountsDto };
+
+export function useCreateReverseRelay(tenantId: string, gymId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { name: string; credentialReference: string }) =>
+      call('post', '/api/v1/platform/tenants/{tenantId}/gyms/{gymId}/reverse-relays', {
+        path: { tenantId, gymId },
+        body,
+      }),
+    onSuccess: (relay) => {
+      const queryKey = qk.platformTenant(tenantId);
+      client.setQueryData<PlatformTenantDetailDto>(
+        queryKey,
+        (detail) =>
+          detail && {
+            ...detail,
+            gyms: detail.gyms.map((gym) =>
+              gym.id === gymId ? { ...gym, reverseRelays: [...gym.reverseRelays, relay] } : gym,
+            ),
+          },
+      );
+      void client.invalidateQueries({ queryKey });
+    },
+  });
+}
+
+type Terminal = PlatformTenantDetailDto['gyms'][number]['terminals'][number];
+
+export function useSaveTerminal(tenantId: string, gymId: string) {
+  const client = useQueryClient();
+  const queryKey = qk.platformTenant(tenantId);
+  return useMutation({
+    mutationFn: (
+      input:
+        | { name: string; terminalSerial: string; reverseRelayId: string | null }
+        | { terminalId: string; expectedVersion: number; reverseRelayId: string | null },
+    ): Promise<Terminal> => {
+      if ('terminalId' in input) {
+        const { terminalId, ...body } = input;
+        return call(
+          'put',
+          '/api/v1/platform/tenants/{tenantId}/gyms/{gymId}/terminals/{terminalId}/reverse-relay',
+          {
+            path: { tenantId, gymId, terminalId },
+            body,
+          },
+        );
+      }
+      return call('post', '/api/v1/platform/tenants/{tenantId}/gyms/{gymId}/terminals', {
+        path: { tenantId, gymId },
+        body: input,
+      });
+    },
+    onSuccess: (saved) => {
+      client.setQueryData<PlatformTenantDetailDto>(
+        queryKey,
+        (detail) =>
+          detail && {
+            ...detail,
+            gyms: detail.gyms.map((gym) => {
+              if (gym.id !== gymId) return gym;
+              const terminals = gym.terminals.some((t) => t.id === saved.id)
+                ? gym.terminals.map((t) => (t.id === saved.id ? saved : t))
+                : [...gym.terminals, saved];
+              return { ...gym, terminals };
+            }),
+          },
+      );
+    },
+    onSettled: () => {
+      void client.invalidateQueries({ queryKey });
+    },
+  });
+}

@@ -24,7 +24,7 @@ const colors = [
     'Helper text, captions, the grey half of two-tone headlines. ≥4.5:1 on canvas and surface.',
   ],
   ['faint', '#4a4d46', '#a3a99a', 'Decoration only: chevrons, disabled glyphs.'],
-  ['line', '#262823', '#e4e6e0', 'Hairline card outlines and inset list separators.'],
+  ['line', '#373a34', '#d5d9cf', 'Hairline card outlines and inset list separators.'],
   [
     'line-strong',
     '#62665c',
@@ -151,7 +151,12 @@ const colors = [
   ['picker-head-ink', '#f1f2ee', '#2b1f6b', 'Text on the picker header.'],
 ];
 const shadows = [
-  ['shadow-1', 'none', '0 1px 2px rgba(20,24,12,0.04)', 'Cards. Night uses hairlines only.'],
+  [
+    'shadow-1',
+    '0 1px 2px rgba(0,0,0,0.24)',
+    '0 1px 2px rgba(20,24,12,0.07)',
+    'Soft lower edge on cards and controls.',
+  ],
   [
     'shadow-2',
     '0 8px 24px rgba(0,0,0,0.5)',
@@ -175,8 +180,8 @@ const shadows = [
 const shape = [
   ['radius-inner', '8px', 'Elements nested in a padded card (concentric: card 16 − padding 8).'],
   ['radius-badge', '6px', 'Badges, role chips, code chips.'],
-  ['radius-control', '12px', 'Buttons, inputs, segmented controls, chips.'],
-  ['radius-card', '16px', 'Cards, tiles, list groups, tables.'],
+  ['radius-control', '9px', 'Buttons, inputs, segmented controls, chips.'],
+  ['radius-card', '14px', 'Cards, tiles, list groups, tables.'],
   ['radius-dialog', '20px', 'Dialogs, hero, dock.'],
   ['radius-sheet', '24px', 'Bottom sheets (top corners).'],
   ['radius-round', '999px', 'Avatars, FAB, toggles, status dots.'],
@@ -187,7 +192,7 @@ const size = [
   ['control-sm', '36px', 'Compact buttons in rows (hit area padded to 44).'],
   ['row-h', '56px', 'List rows.'],
   ['fab', '56px', 'Floating action button.'],
-  ['sidebar-w', '256px', 'Desktop sidebar.'],
+  ['sidebar-w', '228px', 'Desktop sidebar.'],
   ['hairline', '1px', 'All borders and separators.'],
 ];
 const space = [
@@ -233,7 +238,7 @@ const comp = [
   ['button-secondary-border-hover', v('ink')],
   // Light surfaces are almost one shade, so Day gets a clearer fill plus a hairline.
   ['button-tonal-bg', v('surface-2'), undefined, '#e7e9e1'],
-  ['button-tonal-border', 'transparent', undefined, '#c4c9b8'],
+  ['button-tonal-border', '#41453c', undefined, '#c4c9b8'],
   ['button-tonal-label', v('ink')],
   ['button-tonal-bg-hover', v('surface-3'), undefined, '#dadecf'],
   ['button-tonal-accent-border', v('accent-line')],
@@ -255,7 +260,7 @@ const comp = [
   ['card-shadow', v('shadow-1')],
   ['card-pad', v('space-4')],
   ['list-separator', v('line')],
-  ['list-inset', '16px'],
+  ['list-inset', '0px'],
   ['list-row-h', v('row-h')],
   ['list-row-bg-hover', v('surface-2')],
   ['table-head-label', v('muted')],
@@ -266,7 +271,7 @@ const comp = [
   ['input-border', v('line-strong')],
   ['input-border-focus', v('ink')],
   ['input-radius', v('radius-control')],
-  ['input-h', v('control-lg')],
+  ['input-h', v('control-md')],
   ['input-label', v('ink-2')],
   ['input-placeholder', v('muted')],
   ['input-readonly-bg', v('surface-2')],

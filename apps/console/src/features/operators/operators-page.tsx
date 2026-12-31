@@ -98,7 +98,7 @@ export function OperatorsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Operators."
+        title="Operators"
         actions={
           <Button onClick={() => setInviteOpen(true)}>
             <Plus aria-hidden /> Invite operator

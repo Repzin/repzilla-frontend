@@ -20,11 +20,17 @@ import {
   Select,
   Sidebar,
   SidebarItem,
+  Wordmark,
 } from '@repzin/ui';
 import { useCurrentTenant } from '../guards/tenant-context';
 import { parentPath } from '../parent-path';
 import { useShellStore } from '../stores/shell.store';
 import { useBranchScope } from '../guards/branch-scope';
+import { usePendingMemberJoinCount } from '@repzin/api';
+import {
+  PendingRequestsContext,
+  useRegistrationBranch,
+} from '../../features/members/use-registration-branch';
 import { BranchSelector } from './branch-selector';
 
 function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string {
@@ -36,7 +42,15 @@ function roleLabel(isOwner: boolean, roles: readonly (string | null)[]): string 
 
 export function OwnerShell() {
   const tenant = useCurrentTenant();
-  const { search: branchSearch } = useBranchScope();
+  const { branch, branches, search: branchSearch } = useBranchScope();
+  const { eligible, selected } = useRegistrationBranch();
+  const canReadMembers = can(tenant, 'members.read');
+  const pendingRequests = usePendingMemberJoinCount(
+    tenant.tenantId,
+    canReadMembers && tenant.tenantStatus === 'active'
+      ? (selected ? [selected] : eligible).map((gym) => gym.gymId)
+      : [],
+  );
   const session = usePortalSession();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +66,11 @@ export function OwnerShell() {
       label: 'Members',
       icon: <ContactRound />,
       end: false,
-      show: can(tenant, 'members.read'),
+      show: canReadMembers,
+      count: pendingRequests || undefined,
+      accessibleName: pendingRequests
+        ? `Members, ${pendingRequests} pending registration ${pendingRequests === 1 ? 'request' : 'requests'}`
+        : undefined,
     },
     {
       to: `${base}/branches`,
@@ -81,7 +99,6 @@ export function OwnerShell() {
       icon: <Package />,
       end: false,
       show: can(tenant, 'packages.manage'),
-      desktopOnly: true,
     },
     {
       to: `${base}/settings`,
@@ -91,6 +108,14 @@ export function OwnerShell() {
       show: can(tenant, 'tenant.settings.manage'),
     },
   ].filter((i) => i.show);
+  const section = pathname.slice(base.length).replace(/\/$/, '');
+  const showBranch =
+    section === '' ||
+    section === '/members' ||
+    (!tenant.isOwner &&
+      ((section.startsWith('/members/') && !branch) ||
+        (branches.length > 1 &&
+          ['/members/new', '/members/requests', '/payments'].includes(section))));
   const back = parentPath(pathname);
   const isActive = (to: string, end: boolean) => (end ? pathname === to : pathname.startsWith(to));
   const tenants =
@@ -100,27 +125,32 @@ export function OwnerShell() {
   const personName = tenant.employeeName || user?.firstName || user?.email || 'Account';
 
   return (
-    <div className="flex min-h-dvh bg-canvas text-ink">
+    <div className="rz-workspace flex min-h-dvh bg-canvas text-ink">
       <Sidebar
         label="Main"
         className={collapsed ? 'hidden' : 'hidden md:flex'}
-        header={
-          <span className="font-display text-xl font-extrabold tracking-[-0.03em]">Repzin</span>
-        }
+        header={<Wordmark />}
       >
         {items.map((item) => (
           <SidebarItem
             key={item.to}
             label={item.label}
+            count={item.count}
             icon={item.icon}
             active={isActive(item.to, item.end)}
-            link={<NavLink to={item.to + branchSearch} end={item.end} />}
+            link={
+              <NavLink
+                aria-label={item.accessibleName}
+                to={item.to + branchSearch}
+                end={item.end}
+              />
+            }
           />
         ))}
       </Sidebar>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex items-center gap-3 border-b border-line px-4 py-2 md:px-8">
+        <div className="flex flex-wrap items-center rz-glass rz-glass-header gap-3 px-4 py-3 md:sticky md:top-0 md:z-30 md:px-8">
           <IconButton
             label={collapsed ? 'Show sidebar' : 'Hide sidebar'}
             className="size-9 max-md:hidden [&_svg]:size-[18px]"
@@ -162,40 +192,42 @@ export function OwnerShell() {
               </>
             }
           />
-        </div>
-        <div className="border-b border-line px-4 py-3 md:px-8">
-          <div className="max-w-sm">
+          <div className={showBranch ? 'w-full lg:w-56' : 'hidden'}>
             <BranchSelector />
           </div>
-          <p className="mt-2 text-sm text-muted">
-            Settings, branch management and staff apply to the whole business.
-          </p>
         </div>
         <main
-          className={`flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
+          className={`mx-auto w-full max-w-[1440px] flex-1 px-4 pb-28 md:px-8 md:pb-8 ${back ? 'pt-3 md:pt-4' : 'pt-5 md:pt-8'}`}
         >
           {back ? (
             <div className="mb-2">
               <BackLink label={back.label} link={<Link to={back.to + branchSearch} />} />
             </div>
           ) : null}
-          <Outlet />
+          <PendingRequestsContext.Provider value={pendingRequests}>
+            <Outlet />
+          </PendingRequestsContext.Provider>
         </main>
       </div>
 
       <div className="fixed inset-x-4 bottom-4 z-40 mx-auto max-w-sm md:hidden">
         <Dock label="Main, mobile" groupId="owner-dock" className="overflow-x-auto">
-          {items
-            .filter((item) => !item.desktopOnly)
-            .map((item) => (
-              <DockItem
-                key={item.to}
-                label={item.label}
-                icon={item.icon}
-                active={isActive(item.to, item.end)}
-                link={<NavLink to={item.to + branchSearch} end={item.end} />}
-              />
-            ))}
+          {items.map((item) => (
+            <DockItem
+              key={item.to}
+              label={item.label}
+              count={item.count}
+              icon={item.icon}
+              active={isActive(item.to, item.end)}
+              link={
+                <NavLink
+                  aria-label={item.accessibleName}
+                  to={item.to + branchSearch}
+                  end={item.end}
+                />
+              }
+            />
+          ))}
         </Dock>
       </div>
     </div>

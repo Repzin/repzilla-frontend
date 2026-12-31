@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Copy } from 'lucide-react';
+import { Copy, Link2 } from 'lucide-react';
 import { useMemberJoinLink } from '@repzin/api';
 import { Button, Card, Skeleton, useCopyToClipboard } from '@repzin/ui';
 import { MemberError } from './member-ui';
@@ -11,18 +11,25 @@ export function MemberJoinLink({ tenantId, gymId }: { tenantId: string; gymId: s
   const url = link.data ? new URL(`/join/${link.data.code}`, window.location.origin).href : null;
 
   return (
-    <Card className="flex flex-col gap-3">
-      <h2 className="font-semibold">Member self-registration link</h2>
+    <Card className="flex flex-col gap-2">
+      <h2 className="flex items-center gap-2 text-sm font-semibold">
+        <Link2 aria-hidden className="size-4 text-link" />
+        Self-registration link
+      </h2>
       {link.isPending && <Skeleton className="h-8" />}
       {link.isError && <MemberError error={link.error} />}
       {url && (
         <>
-          <div className="flex flex-wrap items-center gap-3">
-            <a className="min-w-0 break-all text-sm underline" href={url}>
+          <div className="flex items-center gap-3">
+            <a
+              className="min-w-0 flex-1 truncate rounded-inner bg-surface-2 px-3 py-2.5 text-sm text-link underline underline-offset-2"
+              href={url}
+            >
               {url}
             </a>
             <Button
               variant="tonal"
+              size="sm"
               leadingIcon={<Copy />}
               onClick={async () => setCopyFailed(!(await copy(url)))}
             >

@@ -106,115 +106,125 @@ export function PurchaseForm({ tenantId, gymId }: { tenantId: string; gymId: str
   return (
     <Card>
       <form noValidate onSubmit={submit} className="flex flex-col gap-5">
-        <fieldset disabled={locked} className="flex flex-col gap-4">
-          <Select
-            label="Package"
-            required
-            value={packageId}
-            onChange={(event) => {
-              setPackageId(event.currentTarget.value);
-            }}
-          >
-            <option value="">Select a package</option>
-            {offers.data.map((offer) => (
-              <option key={offer.id} value={offer.id}>
-                {offer.name} · {offer.months} {offer.months === 1 ? 'month' : 'months'} ·{' '}
-                {formatLkr(offer.price)} · up to {offer.maxMembers}{' '}
-                {offer.maxMembers === 1 ? 'member' : 'members'}
-              </option>
-            ))}
-          </Select>
-          <TextField
-            label="Start date"
-            type="date"
-            required
-            value={startsOn}
-            onChange={(event) => setStartsOn(event.currentTarget.value)}
-          />
-          {endsOn && <p className="text-sm text-muted">Coverage through {endsOn}.</p>}
-          {payer ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface-2 px-4 py-3">
-              <div>
-                <p className="text-sm text-muted">Paying member</p>
-                <p className="font-medium">
-                  {payer.name} · {payer.memberNumber}
-                </p>
-              </div>
-              <Button type="button" size="sm" variant="tonal" onClick={() => setPayer(null)}>
-                Change paying member
-              </Button>
-            </div>
-          ) : (
-            <MemberPicker
-              tenantId={tenantId}
-              gymId={gymId}
-              label="Paying member"
-              disabled={locked}
-              onSelect={(member) => {
-                setPayer(member);
-                if (members.length === 0) setMembers([member]);
+        <fieldset disabled={locked} className="flex min-w-0 flex-col gap-5">
+          <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_13rem]">
+            <h2 className="font-semibold lg:col-span-2">Membership period</h2>
+            <Select
+              label="Package"
+              required
+              value={packageId}
+              onChange={(event) => {
+                setPackageId(event.currentTarget.value);
               }}
+            >
+              <option value="">Select a package</option>
+              {offers.data.map((offer) => (
+                <option key={offer.id} value={offer.id}>
+                  {offer.name} · {offer.months} {offer.months === 1 ? 'month' : 'months'} ·{' '}
+                  {formatLkr(offer.price)} · up to {offer.maxMembers}{' '}
+                  {offer.maxMembers === 1 ? 'member' : 'members'}
+                </option>
+              ))}
+            </Select>
+            <TextField
+              label="Start date"
+              type="date"
+              required
+              value={startsOn}
+              onChange={(event) => setStartsOn(event.currentTarget.value)}
             />
-          )}
-          <div className="flex flex-col gap-3">
-            <h2 className="font-semibold">
-              Subscription members {selected ? `(${members.length}/${capacity})` : ''}
-            </h2>
-            {members.length > 0 && (
-              <ul className="space-y-2">
-                {members.map((member) => (
-                  <li
-                    key={member.id}
-                    className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface-2 px-4 py-3"
-                  >
-                    <span>
-                      {member.name} · {member.memberNumber}
-                    </span>
-                    <Button
-                      type="button"
-                      variant="tonal"
-                      size="sm"
-                      aria-label={`Remove ${member.name}`}
-                      onClick={() => setMembers(members.filter((item) => item.id !== member.id))}
-                    >
-                      Remove
-                    </Button>
-                  </li>
-                ))}
-              </ul>
+            {endsOn && (
+              <p className="text-sm text-muted lg:col-span-2">Coverage through {endsOn}.</p>
             )}
-            {(!selected || members.length < capacity) && (
+          </section>
+          <section className="flex flex-col gap-4 border-t border-line pt-5">
+            {payer ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface-2 px-4 py-3">
+                <div>
+                  <p className="text-sm text-muted">Paying member</p>
+                  <p className="font-medium">
+                    {payer.name} · {payer.memberNumber}
+                  </p>
+                </div>
+                <Button type="button" size="sm" variant="tonal" onClick={() => setPayer(null)}>
+                  Change paying member
+                </Button>
+              </div>
+            ) : (
               <MemberPicker
                 tenantId={tenantId}
                 gymId={gymId}
-                label="Add subscription member"
+                label="Paying member"
                 disabled={locked}
-                excluded={members.map((member) => member.id)}
-                onSelect={(member) => setMembers([...members, member])}
+                onSelect={(member) => {
+                  setPayer(member);
+                  if (members.length === 0) setMembers([member]);
+                }}
               />
             )}
-            {selected && members.length > capacity && (
-              <p role="alert" className="text-sm text-danger">
-                Remove members to fit this package.
-              </p>
-            )}
-          </div>
-          <Select
-            label="Payment method"
-            value={method}
-            onChange={(event) => setMethod(event.currentTarget.value)}
-          >
-            <option value="cash">Cash</option>
-            <option value="bank_transfer">Bank transfer</option>
-            <option value="card">Card</option>
-            <option value="other">Other</option>
-          </Select>
-          <TextField
-            label="External reference (optional)"
-            maxLength={200}
-            value={reference}
-            onChange={(event) => setReference(event.currentTarget.value)}
-          />
+            <div className="flex flex-col gap-3">
+              <h2 className="font-semibold">
+                Subscription members {selected ? `(${members.length}/${capacity})` : ''}
+              </h2>
+              {members.length > 0 && (
+                <ul className="space-y-2">
+                  {members.map((member) => (
+                    <li
+                      key={member.id}
+                      className="flex items-center justify-between gap-3 rounded-card border border-line bg-surface-2 px-4 py-3"
+                    >
+                      <span>
+                        {member.name} · {member.memberNumber}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="tonal"
+                        size="sm"
+                        aria-label={`Remove ${member.name}`}
+                        onClick={() => setMembers(members.filter((item) => item.id !== member.id))}
+                      >
+                        Remove
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {(!selected || members.length < capacity) && (
+                <MemberPicker
+                  tenantId={tenantId}
+                  gymId={gymId}
+                  label="Add subscription member"
+                  disabled={locked}
+                  excluded={members.map((member) => member.id)}
+                  onSelect={(member) => setMembers([...members, member])}
+                />
+              )}
+              {selected && members.length > capacity && (
+                <p role="alert" className="text-sm text-danger">
+                  Remove members to fit this package.
+                </p>
+              )}
+            </div>
+          </section>
+          <section className="grid gap-4 border-t border-line pt-5 sm:grid-cols-2">
+            <h2 className="font-semibold sm:col-span-2">Payment details</h2>
+            <Select
+              label="Payment method"
+              value={method}
+              onChange={(event) => setMethod(event.currentTarget.value)}
+            >
+              <option value="cash">Cash</option>
+              <option value="bank_transfer">Bank transfer</option>
+              <option value="card">Card</option>
+              <option value="other">Other</option>
+            </Select>
+            <TextField
+              label="External reference (optional)"
+              maxLength={200}
+              value={reference}
+              onChange={(event) => setReference(event.currentTarget.value)}
+            />
+          </section>
         </fieldset>
         {showValidation && incomplete && (
           <div id={validationId} role="alert" className="text-sm text-danger">

@@ -13,6 +13,7 @@ export function BranchSelector() {
   return (
     <Select
       label="Branch view"
+      hideLabel
       value={branch?.gymId ?? ''}
       disabled={branches.length === 0}
       onChange={(event) => selectBranch(event.currentTarget.value || null)}

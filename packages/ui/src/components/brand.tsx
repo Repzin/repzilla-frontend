@@ -71,7 +71,7 @@ export function AppHeader({
           {role}
         </RoleChip>
       ) : null}
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="ml-auto flex min-w-0 items-center gap-2">{actions}</div> : null}
     </header>
   );
 }

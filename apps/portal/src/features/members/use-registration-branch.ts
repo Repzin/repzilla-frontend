@@ -1,3 +1,4 @@
+import { createContext } from 'react';
 import { canInGym } from '@repzin/auth';
 import { useBranchScope } from '../../app/guards/branch-scope';
 import { useCurrentTenant } from '../../app/guards/tenant-context';
@@ -19,3 +20,5 @@ export function useRegistrationBranch() {
     selectedSearch: selected ? `?branch=${encodeURIComponent(selected.gymId)}` : '',
   };
 }
+
+export const PendingRequestsContext = createContext(0);

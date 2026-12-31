@@ -1,11 +1,12 @@
-import { useState } from 'react';
-import { ContactRound, Plus, Search } from 'lucide-react';
+import { useContext, useState } from 'react';
+import { ClipboardList, ContactRound, Plus, ReceiptText, Search } from 'lucide-react';
 import { Link } from 'react-router';
 import { can } from '@repzin/auth';
-import { useMembers, usePendingMemberJoinCount } from '@repzin/api';
+import { useMembers } from '@repzin/api';
 import { useDebouncedValue } from '@repzin/lib';
 import {
   Button,
+  Avatar,
   EmptyState,
   ErrorState,
   ListGroup,
@@ -21,39 +22,50 @@ import { useCurrentTenant } from '../../app/guards/tenant-context';
 import { RegistrationBadge } from './member-ui';
 import { registrationLabels } from './member-formatting';
 import { MemberJoinLink } from './member-join-link';
-import { useRegistrationBranch } from './use-registration-branch';
+import { PendingRequestsContext, useRegistrationBranch } from './use-registration-branch';
 
 export function MembersPage() {
   const tenant = useCurrentTenant();
   const { branch, invalid, search: branchSearch } = useBranchScope();
   const { eligible, selected, selectedSearch } = useRegistrationBranch();
-  const pendingRequests = usePendingMemberJoinCount(
-    tenant.tenantId,
-    tenant.tenantStatus === 'active'
-      ? (selected ? [selected] : eligible).map((gym) => gym.gymId)
-      : [],
-  );
+  const canRegister = tenant.tenantStatus === 'active' && eligible.length > 0;
+  const pendingRequests = useContext(PendingRequestsContext);
   const base = `/b/${tenant.tenantCode}/members`;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Members"
-        actions={
-          tenant.tenantStatus === 'active' && eligible.length > 0 ? (
-            <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PageHeader title="Members" />
+        {canRegister && (
+          <>
+            <Button
+              asChild
+              leadingIcon={<Plus />}
+              className="max-lg:px-3 max-lg:text-sm lg:order-last"
+            >
+              <Link to={`${base}/new${selectedSearch}`}>Register member</Link>
+            </Button>
+            <div className="grid w-full grid-flow-col auto-cols-fr gap-2 lg:ml-auto lg:flex lg:w-auto">
               {can(tenant, 'subscriptions.sell') && (
-                <Button asChild variant="tonal">
+                <Button asChild variant="tonal" className="max-lg:px-2 max-lg:text-sm">
                   <Link to={`/b/${tenant.tenantCode}/purchases${selectedSearch}`}>
-                    Package purchases
+                    <ReceiptText aria-hidden className="lg:hidden" />
+                    <span className="lg:hidden" aria-hidden>
+                      Purchases
+                    </span>
+                    <span className="max-lg:sr-only">Package purchases</span>
                   </Link>
                 </Button>
               )}
-              <Button asChild variant="tonal">
+              <Button asChild variant="tonal" className="max-lg:gap-1.5 max-lg:px-2 max-lg:text-sm">
                 <Link to={`${base}/requests${selectedSearch}`}>
-                  Registration requests
+                  <ClipboardList aria-hidden className="lg:hidden" />
+                  <span className="lg:hidden" aria-hidden>
+                    Requests
+                  </span>
+                  <span className="max-lg:sr-only">Registration requests</span>
                   {pendingRequests > 0 && (
                     <span
-                      className="inline-flex min-w-6 items-center justify-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning"
+                      className="inline-flex min-w-5 items-center justify-center rounded-full bg-warning-soft px-1.5 py-0.5 text-xs font-semibold text-warning"
                       aria-label={`${pendingRequests} pending requests`}
                     >
                       {pendingRequests}
@@ -61,15 +73,11 @@ export function MembersPage() {
                   )}
                 </Link>
               </Button>
-              <Button asChild leadingIcon={<Plus />}>
-                <Link to={`${base}/new${selectedSearch}`}>Register member</Link>
-              </Button>
-            </>
-          ) : null
-        }
-      />
-      {tenant.tenantStatus === 'active' &&
-        eligible.length > 0 &&
+            </div>
+          </>
+        )}
+      </div>
+      {canRegister &&
         (selected ? (
           <MemberJoinLink key={selected.gymId} tenantId={tenant.tenantId} gymId={selected.gymId} />
         ) : (
@@ -118,7 +126,7 @@ function MemberList({
 
   return (
     <>
-      <div className="grid max-w-3xl gap-3 sm:grid-cols-[2fr_1fr]">
+      <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
         <TextField
           label="Search members"
           placeholder="Name, member number or mobile"
@@ -146,6 +154,26 @@ function MemberList({
           ))}
         </Select>
       </div>
+      {(text || status) && (
+        <div className="flex items-center justify-between gap-2">
+          <span role="status" className="text-sm text-muted">
+            {result.data && search === text.trim()
+              ? `${result.data.total} ${result.data.total === 1 ? 'member' : 'members'}`
+              : null}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              setText('');
+              setStatus('');
+              setPage(1);
+            }}
+          >
+            Clear filters
+          </Button>
+        </div>
+      )}
       {result.isPending ? (
         <Skeleton className="h-40" />
       ) : result.isError ? (
@@ -165,11 +193,16 @@ function MemberList({
           {result.data.items.map((member) => (
             <ListRow
               key={member.id}
+              leading={
+                <span aria-hidden>
+                  <Avatar name={member.name} />
+                </span>
+              }
               title={member.name}
               subtitle={[member.memberNumber, member.phoneNumber].filter(Boolean).join(' · ')}
               link={<Link to={`${base}/${member.id}${branchSearch}`} />}
               trailing={
-                <span className="flex flex-wrap justify-end gap-1">
+                <span className="flex max-w-28 flex-wrap justify-end gap-1 lg:max-w-none">
                   {member.registrations.slice(0, 3).map((registration) => (
                     <RegistrationBadge key={registration.id} status={registration.status} />
                   ))}

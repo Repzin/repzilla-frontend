@@ -97,7 +97,7 @@ export function BusinessesPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Businesses."
+        title="Businesses"
         actions={
           <Button className="max-md:hidden" asChild>
             <Link to="/businesses/new">

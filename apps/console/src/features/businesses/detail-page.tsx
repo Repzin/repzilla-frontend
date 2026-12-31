@@ -19,6 +19,8 @@ import { useSupportModeStore } from '../../shared/support-mode/support-mode.stor
 import { SupportReasonDialog } from '../../shared/support-mode/support-reason-dialog';
 import { usePlatformTenant, type LifecycleAction } from './api';
 import { describeAudit } from './audit';
+import { BranchRelays } from './branch-relays';
+import { BranchTerminals } from './branch-terminals';
 import { LifecycleDialog } from './lifecycle-dialogs';
 import { actionsFor, isReadyToActivate } from './readiness';
 import { TenantStatusBadge } from './status-badge';
@@ -234,6 +236,8 @@ function Detail({
             <p className="text-sm text-muted">
               {g.address ?? 'No address'} · {phone(g.phoneNumber)} · {g.status}
             </p>
+            <BranchRelays tenantId={detail.id} gym={g} />
+            <BranchTerminals tenantId={detail.id} gym={g} />
           </div>
         ))}
       </Card>

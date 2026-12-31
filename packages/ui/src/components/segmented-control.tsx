@@ -41,7 +41,10 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className={cn('flex gap-1 rounded-control bg-(--seg-bg) p-1', className)}
+      className={cn(
+        'flex gap-1 rounded-control bg-(--seg-bg) p-1 inset-ring inset-ring-line',
+        className,
+      )}
     >
       {options.map((option, index) => {
         const on = option.value === value;
@@ -59,7 +62,8 @@ export function SegmentedControl<T extends string>({
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
               'h-9 flex-1 rounded-inner px-3 text-sm font-medium text-(--seg-label) transition-colors duration-(--dur-base)',
-              on && 'bg-(--seg-thumb) font-semibold text-(--seg-label-active) shadow-card',
+              on &&
+                'bg-(--seg-thumb) font-semibold text-(--seg-label-active) shadow-card inset-ring inset-ring-line',
             )}
           >
             {option.label}

@@ -44,7 +44,6 @@ export function RegisterMemberPage() {
       {selected ? (
         <>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-            <span>Check for an existing profile before creating a new member.</span>
             <Button asChild variant="tonal" size="sm">
               <Link to={base + (tenant.isOwner ? '' : selectedSearch)}>Search members</Link>
             </Button>

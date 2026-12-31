@@ -37,10 +37,7 @@ export function MemberPage() {
 
   if (!canRead)
     return (
-      <EmptyState
-        title="Select a branch"
-        description="Choose a branch to open this member profile."
-      />
+      <EmptyState title="Select a gym" description="Choose a branch to open this member profile." />
     );
   if (member.isPending) return <Skeleton className="h-48" />;
   if (member.isError)
@@ -93,18 +90,14 @@ function Profile({ member }: { member: MemberDto }) {
       {canRegister && (
         <div className="max-w-sm">
           <Select
-            label={
-              tenant.isOwner
-                ? 'Branch for profile changes and registration'
-                : 'Branch for registration'
-            }
+            label="Registration gym"
             value={gym?.gymId ?? ''}
             onChange={(e) => {
               setEdit(false);
               setTarget(e.currentTarget.value);
             }}
           >
-            <option value="">Select a branch</option>
+            <option value="">Select a gym</option>
             {active.map((item) => (
               <option key={item.gymId} value={item.gymId}>
                 {item.gymName}
@@ -333,14 +326,14 @@ function RegistrationAction({
       className="flex max-w-sm flex-col items-start gap-2 border-t border-line pt-3"
     >
       <Select
-        label="Registration action"
+        label="Change registration status"
         value={status}
         onChange={(e) => {
           setStatus(e.currentTarget.value);
           setReason('');
         }}
       >
-        <option value="">Select an action</option>
+        <option value="">Choose a status change</option>
         {targets.map((target) => (
           <option key={target} value={target}>
             {actionLabels[target]}

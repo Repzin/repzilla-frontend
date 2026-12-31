@@ -14,7 +14,7 @@ const TONES: Record<StatusTone, { icon: ReactNode; label: string; className: str
 };
 
 const badge =
-  'inline-flex h-6 items-center gap-1 rounded-(--badge-radius) px-2 text-xs font-semibold tracking-[0.01em] whitespace-nowrap [&_svg]:size-3.5';
+  'inset-ring inset-ring-current/15 inline-flex h-6 items-center gap-1 rounded-(--badge-radius) px-2 text-xs font-semibold tracking-[0.01em] whitespace-nowrap [&_svg]:size-3.5';
 
 /** Icon + word + colour: status is never colour-only. `lg` sits beside buttons in a page header. */
 export function StatusBadge({
@@ -44,7 +44,7 @@ export function StatusBadge({
 }
 
 const roleChip = cva(
-  'inline-flex h-[22px] items-center gap-1 rounded-(--badge-radius) px-2 text-xs font-semibold',
+  'inset-ring inset-ring-current/15 inline-flex h-[22px] items-center gap-1 rounded-(--badge-radius) px-2 text-xs font-semibold',
   {
     variants: {
       kind: {
