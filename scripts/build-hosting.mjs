@@ -16,21 +16,30 @@ const appDir = join(root, 'apps', app);
 const dist = join(appDir, 'dist');
 const env = loadEnv('production', appDir, 'VITE_');
 const ciPreview = process.env.CI_PREVIEW === '1';
+const allowHttpApi = process.env.ALLOW_HTTP_API === '1';
 
-function requireHttps(name, value) {
+function requireApiUrl(name, value) {
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    // Report missing and malformed values with the same actionable message.
+  }
   const ok =
-    /^https:\/\//.test(value ?? '') ||
-    (ciPreview && /^http:\/\/localhost(:\d+)?\/?$/.test(value ?? ''));
+    url &&
+    (url.protocol === 'https:' ||
+      (url.protocol === 'http:' &&
+        (allowHttpApi || (ciPreview && /^http:\/\/localhost(:\d+)?\/?$/.test(value)))));
   if (!ok) {
     console.error(
-      `build-hosting: ${name} must be an https:// URL${ciPreview ? '' : ' (CI_PREVIEW=1 allows http://localhost)'}`,
+      `build-hosting: ${name} must be a valid https:// URL (ALLOW_HTTP_API=1 permits http:// URLs; CI_PREVIEW=1 permits http://localhost)`,
     );
     process.exit(1);
   }
 }
 const apiOrigin = process.env.VITE_API_ORIGIN ?? env.VITE_API_ORIGIN;
 const workosHost = process.env.VITE_WORKOS_API_HOSTNAME ?? env.VITE_WORKOS_API_HOSTNAME;
-requireHttps('VITE_API_ORIGIN', apiOrigin);
+requireApiUrl('VITE_API_ORIGIN', apiOrigin);
 if (!/^[a-z0-9.-]+$/i.test(workosHost ?? '')) {
   console.error('build-hosting: VITE_WORKOS_API_HOSTNAME is required and must be a bare host name');
   process.exit(1);

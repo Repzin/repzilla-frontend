@@ -24,6 +24,7 @@ ARG VITE_WORKOS_API_HOSTNAME
 ARG VITE_SUPPORT_EMAIL=support@example.com
 ARG HOSTING_HSTS=0
 ARG CI_PREVIEW=0
+ARG ALLOW_HTTP_API=0
 
 RUN npm run build && npm run check:dist && node docker/nginx-headers.mjs
 

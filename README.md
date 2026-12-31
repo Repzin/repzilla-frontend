@@ -81,3 +81,8 @@ only. The API URL must be reachable by the user's browser.
 
 `HOSTING_HSTS=1` can be passed as a build argument once HTTPS is configured.
 For local previews only, `CI_PREVIEW=1` permits an `http://localhost` API origin.
+
+For a temporary deployment with an HTTP API, add
+`--build-arg ALLOW_HTTP_API=1` and set `VITE_API_ORIGIN` to your actual
+`http://` API URL. The WorkOS auth hostname is still required. Keep
+`HOSTING_HSTS=0` while serving the frontend over HTTP.
