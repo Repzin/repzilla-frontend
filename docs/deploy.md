@@ -26,6 +26,12 @@ Every `VITE_*` value is **public**: it is compiled into the browser bundle.
 
 `CI_PREVIEW=1` lets the build accept `http://localhost` as the API origin. Use it only for CI and local previews; never for a release.
 
+For a temporary HTTP deployment, `ALLOW_HTTP_API=1` also permits an `http://`
+API URL on other hosts. Supply it as a shell variable for `npm run build`, or as
+`--build-arg ALLOW_HTTP_API=1` for Docker. HTTPS remains the default requirement.
+The WorkOS auth hostname is still required; this option only changes API URL
+validation. The frontend container itself serves HTTP on ports `8080` and `8081`.
+
 ## 3. Build and deploy
 
 ```powershell
